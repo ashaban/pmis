@@ -1,0 +1,14 @@
+{
+  "name": "pmis-next",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Projects & Rentals — one system for construction costs, houses, tenants and rent",
+  "workspaces": ["server", "web"],
+  "scripts": {
+    "dev:server": "npm run dev -w server",
+    "dev:web": "npm run dev -w web",
+    "build": "npm run build -w web",
+    "start": "npm start -w server",
+    "migrate": "npm run migrate -w server"
+  }
+}

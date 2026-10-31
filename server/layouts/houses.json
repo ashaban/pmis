@@ -1,0 +1,31 @@
+{
+  "from_property": "Apartments",
+  "properties": [
+    {
+      "name": "Kinyerezi",
+      "layout": "standalone",
+      "location": "Kinyerezi",
+      "color": "#0f766e",
+      "projects": [{ "id": 1, "name": "House Construction Kinyerezi" }],
+      "units": [{ "sheet": "Apartment 1" }]
+    },
+    {
+      "name": "P18086",
+      "layout": "standalone",
+      "color": "#2563eb",
+      "projects": [{ "id": 62, "name": "P18086" }],
+      "units": [{ "sheet": "Apartment 2" }]
+    },
+    {
+      "name": "P17119",
+      "layout": "compound",
+      "color": "#7c3aed",
+      "projects": [{ "id": 89, "name": "P17119" }],
+      "units": [
+        { "sheet": "Apartment 3", "bedrooms": 1, "notes": "1BRC", "projects": [{ "id": 103, "name": "3BRB and 1BRC" }] },
+        { "sheet": "Apartment 4", "bedrooms": 3, "notes": "3BRB", "projects": [{ "id": 103, "name": "3BRB and 1BRC" }] },
+        { "sheet": "Apartment 5", "bedrooms": 3, "notes": "3BRA", "projects": [{ "id": 102, "name": "3BRA" }] }
+      ]
+    }
+  ]
+}

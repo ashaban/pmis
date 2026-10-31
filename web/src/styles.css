@@ -1,0 +1,39 @@
+:root {
+  --v-font-body: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --v-font-heading: var(--v-font-body);
+}
+
+body { font-feature-settings: 'cv11', 'ss01'; }
+.tabular { font-variant-numeric: tabular-nums; }
+.money { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.page { max-width: 1440px; margin: 0 auto; }
+.cursor-pointer { cursor: pointer; }
+.min-w-0 { min-width: 0; }
+.gap-row { row-gap: 16px; }
+
+/* Soft tinted icon tile used by stat cards and list rows */
+.tile {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 44px; height: 44px; border-radius: 12px; flex-shrink: 0;
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+.tile.sm { width: 34px; height: 34px; border-radius: 10px; }
+
+.hero {
+  background:
+    radial-gradient(1200px 300px at 0% 0%, color-mix(in srgb, rgb(var(--v-theme-primary)) 22%, transparent), transparent 70%),
+    radial-gradient(800px 260px at 100% 0%, color-mix(in srgb, rgb(var(--v-theme-secondary)) 16%, transparent), transparent 70%);
+}
+
+.v-data-table th { font-weight: 600 !important; white-space: nowrap; }
+.v-data-table .v-data-table__tr--clickable { cursor: pointer; }
+
+@media print {
+  .no-print, .v-navigation-drawer, .v-app-bar { display: none !important; }
+  .v-main { padding: 0 !important; }
+}
+
+/* Plain text links only; Vuetify components rendered as <a> keep their own colours. */
+a:not([class*='v-']):not(.text-high-emphasis) { color: rgb(var(--v-theme-primary)); }
+.v-card-title { font-weight: 600; }
+.nav .v-list-item__spacer { width: 16px !important; }

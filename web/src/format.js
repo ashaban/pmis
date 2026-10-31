@@ -1,0 +1,119 @@
+const nf = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 })
+const nf2 = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 })
+
+export const money = (v) => (v === null || v === undefined || v === '' ? '—' : nf.format(Number(v)))
+export const num = (v) => (v === null || v === undefined || v === '' ? '—' : nf2.format(Number(v)))
+
+// 1.2B / 350K style, for tight spots like stat cards and chart axes.
+export function compact(v) {
+  const n = Number(v) || 0
+  const abs = Math.abs(n)
+  if (abs >= 1e9) return `${(n / 1e9).toFixed(abs >= 1e10 ? 1 : 2).replace(/\.?0+$/, '')}B`
+  if (abs >= 1e6) return `${(n / 1e6).toFixed(abs >= 1e7 ? 1 : 2).replace(/\.?0+$/, '')}M`
+  if (abs >= 1e3) return `${(n / 1e3).toFixed(0)}K`
+  return nf.format(n)
+}
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+
+export function date(s) {
+  if (!s) return '—'
+  const [y, m, d] = String(s).slice(0, 10).split('-')
+  return `${Number(d)} ${MONTHS[Number(m) - 1]} ${y}`
+}
+
+export const monthLabel = (ym) => `${MONTHS[Number(ym.slice(5, 7)) - 1]} ${ym.slice(2, 4)}`
+
+export function todayIso() {
+  return new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)
+}
+
+// Mirrors server/src/lib/dates.js addMonths (clamps to month end).
+export function addMonths(s, months) {
+  const [y, m, d] = s.split('-').map(Number)
+  const target = new Date(Date.UTC(y, m - 1 + months, 1))
+  const last = new Date(Date.UTC(target.getUTCFullYear(), target.getUTCMonth() + 1, 0)).getUTCDate()
+  target.setUTCDate(Math.min(d, last))
+  return target.toISOString().slice(0, 10)
+}
+
+export function lastMonths(n, endIso = todayIso()) {
+  const out = []
+  for (let i = n - 1; i >= 0; i--) out.push(addMonths(`${endIso.slice(0, 7)}-01`, -i).slice(0, 7))
+  return out
+}
+
+export function relativeDays(days) {
+  if (days === null || days === undefined) return ''
+  if (days === 0) return 'today'
+  if (days > 0) return days === 1 ? 'tomorrow' : `in ${days} days`
+  return -days === 1 ? '1 day ago' : `${-days} days ago`
+}
+
+export function initials(name = '') {
+  return name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('')
+}
+
+export const STATUS = {
+  paid: { label: 'Paid up', color: 'success', icon: 'mdi-check-circle' },
+  due: { label: 'Due soon', color: 'warning', icon: 'mdi-clock-alert-outline' },
+  overdue: { label: 'Overdue', color: 'error', icon: 'mdi-alert-circle' },
+  ended: { label: 'Moved out', color: 'grey', icon: 'mdi-logout' },
+}
+
+export const PROJECT_STATUS = {
+  planned: { label: 'Planned', color: 'info' },
+  active: { label: 'Active', color: 'primary' },
+  on_hold: { label: 'On hold', color: 'warning' },
+  completed: { label: 'Completed', color: 'success' },
+}
+
+export const PAYMENT_METHODS = ['Cash', 'Bank transfer', 'M-Pesa', 'Tigo Pesa / Mixx', 'Airtel Money', 'HaloPesa', 'Cheque']
+
+export const PROPERTY_COLORS = ['#0f766e', '#2563eb', '#7c3aed', '#db2777', '#ea580c', '#ca8a04', '#16a34a', '#475569']
+
+export function downloadCsv(filename, columns, rows) {
+  const esc = (v) => {
+    const s = v === null || v === undefined ? '' : String(v)
+    return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
+  }
+  const lines = [columns.map((c) => esc(c.title)).join(','), ...rows.map((r) => columns.map((c) => esc(typeof c.value === 'function' ? c.value(r) : r[c.key])).join(','))]
+  const blob = new Blob([`﻿${lines.join('\n')}`], { type: 'text/csv;charset=utf-8' })
+  const a = document.createElement('a')
+  a.href = URL.createObjectURL(blob)
+  a.download = filename
+  a.click()
+  URL.revokeObjectURL(a.href)
+}
+
+// How a site is laid out. 'standalone' = one house on its own compound.
+export const LAYOUTS = {
+  standalone: { label: 'Own compound', long: 'Standalone house on its own compound', icon: 'mdi-home-outline' },
+  compound: { label: 'Shared compound', long: 'Several houses / apartments sharing a compound', icon: 'mdi-home-group' },
+  gorofa: { label: 'Gorofa', long: 'Gorofa (storey building) with apartments on floors', icon: 'mdi-office-building-outline' },
+}
+
+export function layoutLabel(p) {
+  if (p.layout === 'gorofa') return p.floors ? `Gorofa · ${p.floors} floor${p.floors > 1 ? 's' : ''}` : 'Gorofa'
+  return LAYOUTS[p.layout]?.label || ''
+}
+
+export function floorLabel(f) {
+  if (f === null || f === undefined) return 'Floor not set'
+  if (f === 0) return 'Ground floor'
+  const s = f % 10 === 1 && f !== 11 ? 'st' : f % 10 === 2 && f !== 12 ? 'nd' : f % 10 === 3 && f !== 13 ? 'rd' : 'th'
+  return `${f}${s} floor`
+}
+
+// "3 BR (1 master) · sitting + dining · kitchen"
+export function unitFeatures(u) {
+  const parts = []
+  if (u.bedrooms) parts.push(`${u.bedrooms} BR${u.master_bedrooms ? ` (${u.master_bedrooms} master)` : ''}`)
+  if (u.living_dining_combined) parts.push('Sitting + dining combined')
+  else {
+    if (u.has_living_room) parts.push('Sitting room')
+    if (u.has_dining) parts.push('Dining')
+  }
+  if (u.has_kitchen) parts.push('Kitchen')
+  return parts.join(' · ')
+}

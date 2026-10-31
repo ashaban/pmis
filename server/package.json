@@ -1,0 +1,23 @@
+{
+  "name": "pmis-server",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch --env-file-if-exists=.env src/index.js",
+    "start": "node --env-file-if-exists=.env src/index.js",
+    "migrate": "node --env-file-if-exists=.env scripts/migrate.js",
+    "import:pmis": "node --env-file-if-exists=.env scripts/import-pmis.js",
+    "import:xlsx": "node --env-file-if-exists=.env scripts/import-xlsx.js",
+    "layout": "node --env-file-if-exists=.env scripts/apply-layout.js",
+    "user:create": "node --env-file-if-exists=.env scripts/create-user.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cookie-parser": "^1.4.7",
+    "exceljs": "^4.4.0",
+    "express": "^5.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "mysql2": "^3.24.6",
+    "pg": "^8.23.1"
+  }
+}

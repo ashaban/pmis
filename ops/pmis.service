@@ -1,0 +1,14 @@
+# systemd user service. Install with: ops/install-service.sh
+[Unit]
+Description=PMIS Projects & Rentals
+After=network-online.target
+
+[Service]
+WorkingDirectory=%h/pmis-next/server
+ExecStart=/usr/local/bin/node --env-file=.env src/index.js
+Restart=on-failure
+RestartSec=3
+Environment=NODE_ENV=production
+
+[Install]
+WantedBy=default.target

@@ -109,12 +109,31 @@ User=ally
 WantedBy=multi-user.target
 ```
 
+## Backups and running as a service
+
+```bash
+ops/backup.sh            # pg_dump + uploads to ~/pmis-backups (30 days kept; MIRROR_DIR copies to another disk)
+ops/install-service.sh   # systemd user service on :4100 (restarts, survives reboot) + 02:00 nightly backup cron
+npm test                 # unit tests for the rent ledger, cost split, vacancy and payback maths
+```
+
+Restore: `pg_restore --clean --if-exists --no-owner -d "$DATABASE_URL" ~/pmis-backups/pmis-YYYYmmdd-HHMM.dump`.
+Uploaded files live in `server/uploads/` (set `UPLOAD_DIR` to move them).
+
+Roles: **admin** (everything, incl. users), **editor** (record and edit), **viewer** (read only).
+
 ## How the numbers are worked out
 
-- **Paid until** = end of the latest payment period of the tenancy (or move-in date if none).
-- **Due soon**: paid until falls within the next 30 days. **Overdue**: the paid-until date has
-  passed. Every month that has *started* since then counts as owed (`arrears = months × rent`).
+- **Rent is a running balance.** Each tenancy has a rent schedule (rates and the dates they
+  start). Rent for each month falls due on that month's first day (counted from move-in) at the
+  rate then in force. **Balance** = rent due so far + extra charges − payments − waivers.
+- **Paid until** = how far the money reaches when applied to the months in order, so an
+  underpayment shows as an earlier date plus a part-paid amount. **Due soon**: within 30 days.
+  **Overdue**: anything owed. Tenants who have moved out can still owe.
+- Deposits are tracked separately (received / refunded / kept) and never count as rent.
 - **House cost** = sum of expenses in the linked projects' sub-trees, each project counted once.
-- **Payback** = (cost − rent collected) ÷ current monthly rent roll.
+- **Net rent** = rent collected − running costs (repairs, LUKU, land rent…).
+- **Payback** = (cost − net rent) ÷ (current monthly rent roll − average monthly running cost over the last 12 months).
+- **Vacancy**: gaps between one tenant leaving and the next moving in; rent lost is estimated at the next tenant's rate.
 - A project's agreed *fundi fee* is informational. As in the old PMIS, cost is what has been
   recorded as expenses (record labour as an expense line).

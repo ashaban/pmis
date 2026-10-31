@@ -3,6 +3,7 @@ import { one, query, tx } from '../db.js'
 import { insertSql, notFound, pick, required, toId, updateSql } from '../http.js'
 import { propertyFinancials, unitFinancials } from '../lib/finance.js'
 import { leaseRows } from '../lib/leases.js'
+import { vacancies } from '../lib/vacancy.js'
 import { PROJECT_TREE_CTE, PROPERTY_COST_PROJECTS_CTE } from '../lib/tree.js'
 
 const r = Router()
@@ -64,10 +65,20 @@ r.get('/:id', async (req, res) => {
     select to_char(date_trunc('month', e.spent_on), 'YYYY-MM') as month, sum(e.amount) as total
       from property_cost_projects pcp join expenses e on e.project_id = pcp.project_id
      where pcp.property_id = $1 group by 1 order by 1`, [id])
+  const vacancy = new Map(vacancies(units, leases).map((v) => [v.unit_id, v]))
+  const { rows: running } = await query(`
+    select rc.*, u.name as unit_name from running_costs rc left join units u on u.id = rc.unit_id
+     where rc.property_id = $1 order by rc.spent_on desc, rc.id desc`, [id])
   res.json({
     property,
     financials,
-    units: units.map((u) => ({ ...u, finance: unitFin.get(u.id), lease: leases.find((l) => l.unit_id === u.id && !l.end_date) || null })),
+    running_costs: running,
+    units: units.map((u) => ({
+      ...u,
+      finance: unitFin.get(u.id),
+      vacancy: vacancy.get(u.id),
+      lease: leases.find((l) => l.unit_id === u.id && !l.end_date) || null,
+    })),
     leases,
     projects,
     payments,

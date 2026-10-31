@@ -6,14 +6,19 @@
         <div class="text-body-medium text-medium-emphasis">{{ projects.length }} projects &amp; sub-projects · {{ money(grandTotal) }} spent</div>
       </div>
       <v-spacer />
-      <v-btn variant="tonal" prepend-icon="mdi-receipt-text-plus-outline" @click="dialog = { type: 'expense' }">Add expense</v-btn>
-      <v-btn color="primary" variant="flat" prepend-icon="mdi-plus" @click="dialog = { type: 'project' }">New project</v-btn>
+      <v-btn v-edit variant="tonal" prepend-icon="mdi-receipt-text-plus-outline" @click="dialog = { type: 'expense' }">Add expense</v-btn>
+      <v-btn v-edit color="primary" variant="flat" prepend-icon="mdi-plus" @click="dialog = { type: 'project' }">New project</v-btn>
     </div>
 
     <v-card>
       <v-card-text class="d-flex flex-wrap ga-3 align-center">
         <v-text-field v-model="search" label="Search projects" prepend-inner-icon="mdi-magnify" clearable hide-details max-width="360" />
         <v-select v-model="statusFilter" :items="statusItems" label="Status" clearable hide-details max-width="200" />
+        <v-chip-group v-model="category" color="primary" selected-class="font-weight-bold">
+          <v-chip v-for="(c, key) in PROJECT_CATEGORIES" :key="key" :value="key" :prepend-icon="c.icon" variant="outlined" filter>
+            {{ c.label }} · {{ compact(categoryTotal(key)) }}
+          </v-chip>
+        </v-chip-group>
         <v-spacer />
         <v-btn variant="text" prepend-icon="mdi-unfold-more-horizontal" @click="expandAll">Expand all</v-btn>
         <v-btn variant="text" prepend-icon="mdi-unfold-less-horizontal" @click="open = new Set()">Collapse</v-btn>
@@ -25,6 +30,7 @@
             <th class="d-none d-md-table-cell">Period</th>
             <th class="d-none d-sm-table-cell">Status</th>
             <th class="text-end d-none d-md-table-cell">Items</th>
+            <th class="text-end d-none d-lg-table-cell">Budget</th>
             <th class="text-end">Total spent</th>
             <th class="d-none d-lg-table-cell" style="width: 160px" />
           </tr>
@@ -51,13 +57,20 @@
               <v-chip size="x-small" :color="PROJECT_STATUS[row.status].color" variant="tonal" label>{{ PROJECT_STATUS[row.status].label }}</v-chip>
             </td>
             <td class="text-end d-none d-md-table-cell tabular text-medium-emphasis">{{ row.count || '' }}</td>
-            <td class="text-end money" :class="{ 'font-weight-bold': !row.depth }">{{ money(row.total) }}</td>
+            <td class="text-end d-none d-lg-table-cell">
+              <template v-if="row.budget">
+                <div class="money text-body-small">{{ money(row.budget) }}</div>
+                <v-progress-linear :model-value="Math.min(100, (row.total / row.budget) * 100)" :color="row.total > row.budget ? 'error' : 'primary'"
+                                   bg-color="surface-variant" bg-opacity="1" rounded height="4" />
+              </template>
+            </td>
+            <td class="text-end money" :class="{ 'font-weight-bold': !row.depth, 'text-error': row.budget && row.total > row.budget }">{{ money(row.total) }}</td>
             <td class="d-none d-lg-table-cell">
               <v-progress-linear :model-value="share(row)" color="secondary" bg-color="surface-variant" bg-opacity="1" rounded height="6" />
             </td>
           </tr>
           <tr v-if="!rows.length && loaded">
-            <td colspan="6" class="text-center text-medium-emphasis pa-8">No projects match.</td>
+            <td colspan="7" class="text-center text-medium-emphasis pa-8">No projects match.</td>
           </tr>
         </tbody>
       </v-table>
@@ -73,19 +86,21 @@ import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { api } from '../api.js'
 import ExpenseDialog from '../components/ExpenseDialog.vue'
 import ProjectDialog from '../components/ProjectDialog.vue'
-import { date, money, PROJECT_STATUS } from '../format.js'
+import { compact, date, money, PROJECT_CATEGORIES, PROJECT_STATUS } from '../format.js'
 
 const projects = ref([])
 const properties = ref([])
 const loaded = ref(false)
 const search = ref('')
 const statusFilter = ref(null)
+const category = ref(null)
+const categoryTotal = (key) => projects.value.filter((p) => !p.parent_id && p.category === key).reduce((s, p) => s + p.total, 0)
 const dialog = ref(null)
 const open = ref(new Set(JSON.parse(localStorage.getItem('pmis-open-projects') || '[]')))
 const statusItems = Object.entries(PROJECT_STATUS).map(([value, s]) => ({ value, title: s.label }))
 
 const roots = computed(() => projects.value.filter((p) => !p.parent_id))
-const grandTotal = computed(() => roots.value.reduce((s, p) => s + p.total, 0))
+const grandTotal = computed(() => roots.value.filter((p) => !category.value || p.category === category.value).reduce((s, p) => s + p.total, 0))
 const childrenOf = computed(() => {
   const m = new Map()
   for (const p of projects.value) {
@@ -95,6 +110,7 @@ const childrenOf = computed(() => {
   return m
 })
 const filtering = computed(() => !!(search.value || statusFilter.value))
+const inCategory = (p) => !category.value || p.category === category.value
 
 // When filtering, show matches together with their ancestors so the path stays readable.
 const visibleIds = computed(() => {
@@ -116,6 +132,7 @@ const rows = computed(() => {
     const sorted = [...list].sort((a, b) => (depth ? (a.start_date || '').localeCompare(b.start_date || '') : (b.start_date || '').localeCompare(a.start_date || '')))
     for (const p of sorted) {
       if (visibleIds.value && !visibleIds.value.has(p.id)) continue
+      if (!inCategory(p)) continue
       out.push({ ...p, depth })
       if (filtering.value || open.value.has(p.id)) walk(childrenOf.value.get(p.id) || [], depth + 1)
     }

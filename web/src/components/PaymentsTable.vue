@@ -21,8 +21,8 @@
     <template #item.actions="{ item }">
       <div class="d-flex justify-end">
         <v-btn icon="mdi-printer-outline" size="small" variant="text" title="Receipt" :to="`/payments/${item.id}/receipt`" />
-        <v-btn icon="mdi-pencil-outline" size="small" variant="text" title="Edit" @click="editing = item" />
-        <v-btn icon="mdi-delete-outline" size="small" variant="text" title="Delete" @click="remove(item)" />
+        <v-btn v-edit icon="mdi-pencil-outline" size="small" variant="text" title="Edit" @click="editing = item" />
+        <v-btn v-edit icon="mdi-delete-outline" size="small" variant="text" title="Delete" @click="remove(item)" />
       </div>
     </template>
     <template #tfoot>

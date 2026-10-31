@@ -6,8 +6,8 @@
         <div class="text-body-medium text-medium-emphasis">{{ current.length }} current · {{ rows.length - current.length }} former</div>
       </div>
       <v-spacer />
-      <v-btn variant="tonal" prepend-icon="mdi-account-plus-outline" @click="dialog = 'tenant'">Add tenant</v-btn>
-      <v-btn color="primary" variant="flat" prepend-icon="mdi-key-chain-variant" @click="dialog = 'lease'">New tenancy</v-btn>
+      <v-btn v-edit variant="tonal" prepend-icon="mdi-account-plus-outline" @click="dialog = 'tenant'">Add tenant</v-btn>
+      <v-btn v-edit color="primary" variant="flat" prepend-icon="mdi-key-chain-variant" @click="dialog = 'lease'">New tenancy</v-btn>
     </div>
 
     <v-card>

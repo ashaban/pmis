@@ -117,3 +117,32 @@ export function unitFeatures(u) {
   if (u.has_kitchen) parts.push('Kitchen')
   return parts.join(' · ')
 }
+
+export const PROJECT_CATEGORIES = {
+  construction: { label: 'Construction', icon: 'mdi-home-city-outline', color: 'primary' },
+  vehicle: { label: 'Vehicles', icon: 'mdi-car-outline', color: 'info' },
+  home: { label: 'Home', icon: 'mdi-sofa-outline', color: 'secondary' },
+  other: { label: 'Other', icon: 'mdi-dots-horizontal-circle-outline', color: 'grey' },
+}
+
+export const RUNNING_CATEGORIES = ['Repairs & maintenance', 'LUKU / electricity', 'Water', 'Land rent', 'Property tax',
+  'Agent / broker fee', 'Security & cleaning', 'Insurance', 'Other']
+
+export const ROLES = {
+  admin: { label: 'Admin', hint: 'Everything, including users' },
+  editor: { label: 'Editor', hint: 'Record and edit data' },
+  viewer: { label: 'Viewer', hint: 'Read only' },
+}
+
+export function fileSize(bytes) {
+  if (bytes >= 1048576) return `${(bytes / 1048576).toFixed(1)} MB`
+  return `${Math.max(1, Math.round(bytes / 1024))} KB`
+}
+
+export function monthsText(m) {
+  if (m === 0) return 'Recovered'
+  if (m === null || m === undefined) return '—'
+  const y = Math.floor(m / 12)
+  const r = m % 12
+  return [y && `${y}y`, r && `${r}m`].filter(Boolean).join(' ')
+}

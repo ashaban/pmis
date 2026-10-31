@@ -51,8 +51,35 @@ export async function requireAuth(req, _res, next) {
   } catch {
     throw new HttpError(401, 'Your session has expired')
   }
-  const user = await one('select id, full_name, username from users where id = $1 and is_active', [payload.sub])
+  const user = await one('select id, full_name, username, role from users where id = $1 and is_active', [payload.sub])
   if (!user) throw new HttpError(401, 'Please sign in')
   req.user = user
   next()
+}
+
+// Viewers may only read.
+export function requireWrite(req, _res, next) {
+  if (req.method !== 'GET' && req.user.role === 'viewer') throw new HttpError(403, 'Your account is read-only')
+  next()
+}
+
+export function requireAdmin(req, _res, next) {
+  if (req.user.role !== 'admin') throw new HttpError(403, 'Only an admin can do this')
+  next()
+}
+
+// Failed sign-ins per IP+username: 8 tries per 15 minutes, then a cool-down.
+const FAIL_WINDOW_MS = 15 * 60 * 1000
+const MAX_FAILS = 8
+const fails = new Map()
+
+export function loginThrottle(key) {
+  const now = Date.now()
+  for (const [k, v] of fails) if (now - v.first > FAIL_WINDOW_MS) fails.delete(k)
+  const entry = fails.get(key)
+  return {
+    blockedFor: entry && entry.count >= MAX_FAILS ? Math.ceil((entry.first + FAIL_WINDOW_MS - now) / 60000) : 0,
+    fail: () => fails.set(key, entry ? { ...entry, count: entry.count + 1 } : { first: now, count: 1 }),
+    clear: () => fails.delete(key),
+  }
 }

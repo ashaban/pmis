@@ -6,7 +6,7 @@
         <div class="text-body-medium text-medium-emphasis">{{ technicians.length }} technicians · {{ categories.length }} skills</div>
       </div>
       <v-spacer />
-      <v-btn color="primary" variant="flat" prepend-icon="mdi-plus" @click="dialog = { type: 'tech' }">Add fundi</v-btn>
+      <v-btn v-edit color="primary" variant="flat" prepend-icon="mdi-plus" @click="dialog = { type: 'tech' }">Add fundi</v-btn>
     </div>
 
     <v-row>
@@ -33,8 +33,8 @@
             <template #item.fees="{ value }"><span class="money">{{ value ? money(value) : '—' }}</span></template>
             <template #item.actions="{ item }">
               <div class="d-flex justify-end">
-                <v-btn icon="mdi-pencil-outline" size="small" variant="text" @click="dialog = { type: 'tech', technician: item }" />
-                <v-btn icon="mdi-delete-outline" size="small" variant="text" @click="removeTech(item)" />
+                <v-btn v-edit icon="mdi-pencil-outline" size="small" variant="text" @click="dialog = { type: 'tech', technician: item }" />
+                <v-btn v-edit icon="mdi-delete-outline" size="small" variant="text" @click="removeTech(item)" />
               </div>
             </template>
           </v-data-table>
@@ -44,13 +44,13 @@
         <v-card>
           <v-card-item>
             <v-card-title class="text-title-large">Skills</v-card-title>
-            <template #append><v-btn size="small" variant="tonal" prepend-icon="mdi-plus" @click="editCategory()">Add</v-btn></template>
+            <template #append><v-btn v-edit size="small" variant="tonal" prepend-icon="mdi-plus" @click="editCategory()">Add</v-btn></template>
           </v-card-item>
           <v-list density="comfortable" class="py-0">
             <v-list-item v-for="c in categories" :key="c.id" :title="c.name" :subtitle="`${c.technicians} fundi`">
               <template #append>
-                <v-btn icon="mdi-pencil-outline" size="small" variant="text" @click="editCategory(c)" />
-                <v-btn icon="mdi-delete-outline" size="small" variant="text" @click="removeCategory(c)" />
+                <v-btn v-edit icon="mdi-pencil-outline" size="small" variant="text" @click="editCategory(c)" />
+                <v-btn v-edit icon="mdi-delete-outline" size="small" variant="text" @click="removeCategory(c)" />
               </template>
             </v-list-item>
           </v-list>

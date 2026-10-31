@@ -9,6 +9,8 @@
     "dev:web": "npm run dev -w web",
     "build": "npm run build -w web",
     "start": "npm start -w server",
-    "migrate": "npm run migrate -w server"
+    "migrate": "npm run migrate -w server",
+    "test": "npm test -w server",
+    "backup": "ops/backup.sh"
   }
 }

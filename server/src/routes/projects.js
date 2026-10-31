@@ -1,10 +1,21 @@
 import { Router } from 'express'
-import { one, query } from '../db.js'
+import { one, query, tx } from '../db.js'
 import { bad, insertSql, notFound, pick, required, toId, updateSql } from '../http.js'
 import { PROJECT_TREE_CTE, PROPERTY_LINKS_SQL, rollup } from '../lib/tree.js'
 
 const r = Router()
-const FIELDS = ['parent_id', 'name', 'description', 'start_date', 'end_date', 'status', 'budget', 'technician_id', 'technician_fee']
+const FIELDS = ['parent_id', 'name', 'description', 'start_date', 'end_date', 'status', 'budget', 'technician_id', 'technician_fee', 'category']
+
+// A project's category is its root's: sub-projects take it from their parent, and changing it
+// on a project carries it down the whole sub-tree.
+async function syncCategory(c, id) {
+  const row = (await c.query(`select p.category, parent.category as parent_category from projects p
+    left join projects parent on parent.id = p.parent_id where p.id = $1`, [id])).rows[0]
+  const category = row.parent_category || row.category
+  await c.query(`with recursive sub as (select id from projects where id = $1
+      union all select p.id from projects p join sub on p.parent_id = sub.id)
+    update projects set category = $2 where id in (select id from sub) and category <> $2`, [id, category])
+}
 
 // Every project with its own and rolled-up expense totals; the client builds the tree.
 async function allProjects() {
@@ -59,7 +70,11 @@ r.post('/', async (req, res) => {
   required(data, ['name'])
   await validParent(null, data.parent_id)
   const { text, values } = insertSql('projects', data)
-  res.status(201).json(await one(text, values))
+  res.status(201).json(await tx(async (c) => {
+    const row = (await c.query(text, values)).rows[0]
+    await syncCategory(c, row.id)
+    return (await c.query('select * from projects where id = $1', [row.id])).rows[0]
+  }))
 })
 
 r.patch('/:id', async (req, res) => {
@@ -67,9 +82,12 @@ r.patch('/:id', async (req, res) => {
   const data = pick(req.body, FIELDS)
   await validParent(id, data.parent_id)
   const { text, values } = updateSql('projects', id, data)
-  const row = await one(text, values)
-  if (!row) throw notFound('Project')
-  res.json(row)
+  res.json(await tx(async (c) => {
+    const row = (await c.query(text, values)).rows[0]
+    if (!row) throw notFound('Project')
+    await syncCategory(c, id)
+    return (await c.query('select * from projects where id = $1', [id])).rows[0]
+  }))
 })
 
 r.delete('/:id', async (req, res) => {

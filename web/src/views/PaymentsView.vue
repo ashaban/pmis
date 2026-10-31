@@ -7,7 +7,7 @@
       </div>
       <v-spacer />
       <v-btn variant="tonal" prepend-icon="mdi-download" @click="exportCsv">Export</v-btn>
-      <v-btn color="primary" variant="flat" prepend-icon="mdi-cash-plus" @click="adding = true">Record rent</v-btn>
+      <v-btn v-edit color="primary" variant="flat" prepend-icon="mdi-cash-plus" @click="adding = true">Record rent</v-btn>
     </div>
 
     <v-card>
@@ -78,6 +78,7 @@ function exportCsv() {
 }
 
 onMounted(async () => {
+  if (new URLSearchParams(location.search).get('record')) adding.value = true
   properties.value = await api.get('/properties')
   load()
   window.addEventListener('pmis:changed', load)

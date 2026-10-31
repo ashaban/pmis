@@ -30,6 +30,23 @@ export const api = {
 
 export const session = reactive({ user: null, checked: false })
 
+export const canEdit = () => !!session.user && session.user.role !== 'viewer'
+export const isAdmin = () => session.user?.role === 'admin'
+
+// Uploads a File as the raw request body (see server/src/routes/attachments.js).
+export async function uploadFile(entity, entityId, file) {
+  const qs = new URLSearchParams({ entity, entity_id: entityId, filename: file.name })
+  const res = await fetch(`/api/attachments?${qs}`, {
+    method: 'POST',
+    credentials: 'same-origin',
+    headers: { 'content-type': file.type || 'application/octet-stream' },
+    body: file,
+  })
+  const data = await res.json().catch(() => null)
+  if (!res.ok) throw new Error(data?.error || `Upload failed (${res.status})`)
+  return data
+}
+
 export async function loadSession() {
   try {
     session.user = await api.get('/auth/me')

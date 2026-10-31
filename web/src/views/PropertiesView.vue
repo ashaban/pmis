@@ -6,7 +6,7 @@
         <div class="text-body-medium text-medium-emphasis">{{ props_.length }} properties · {{ totalUnits }} units · {{ money(totalRoll) }} rent per month</div>
       </div>
       <v-spacer />
-      <v-btn color="primary" variant="flat" prepend-icon="mdi-plus" @click="editing = {}">Add property</v-btn>
+      <v-btn v-edit color="primary" variant="flat" prepend-icon="mdi-plus" @click="editing = {}">Add property</v-btn>
     </div>
 
     <v-row v-if="loaded">

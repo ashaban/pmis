@@ -14,7 +14,7 @@
             <span v-if="!d.kpi.overdue && !d.kpi.due">every tenant is paid up</span>
           </div>
         </div>
-        <v-btn color="primary" variant="flat" size="large" prepend-icon="mdi-cash-plus" @click="paying = {}">Record rent</v-btn>
+        <v-btn v-edit color="primary" variant="flat" size="large" prepend-icon="mdi-cash-plus" @click="paying = {}">Record rent</v-btn>
       </v-card-text>
     </v-card>
 
@@ -29,13 +29,15 @@
       </v-col>
       <v-col cols="12" sm="6" lg="3">
         <StatCard label="Arrears" :value="money(d.kpi.arrears)" icon="mdi-alert-circle-outline" :color="d.kpi.arrears ? 'error' : 'success'"
-                  :sub="d.kpi.overdue ? `${d.kpi.overdue} tenant${d.kpi.overdue > 1 ? 's' : ''} behind` : 'Nobody behind'" />
+                  :sub="[d.kpi.overdue ? `${d.kpi.overdue} tenant${d.kpi.overdue > 1 ? 's' : ''} behind` : 'Nobody behind',
+                         d.kpi.former_owed ? `+ ${money(d.kpi.former_owed)} former tenants` : ''].filter(Boolean).join(' · ')" />
       </v-col>
       <v-col cols="12" sm="6" lg="3">
         <StatCard v-if="d.kpi.invested" label="Investment still to recover" :value="money(Math.max(0, -d.kpi.balance))"
-                  icon="mdi-scale-balance" color="secondary" :title="`Cost ${money(d.kpi.invested)} − rent ${money(d.kpi.collected_linked)}`"
+                  icon="mdi-scale-balance" color="secondary"
+                  :title="`Cost ${money(d.kpi.invested)} − (rent ${money(d.kpi.collected_linked)} − running ${money(d.kpi.running_linked)})`"
                   :sub="`${recoveredPct}% of ${compact(d.kpi.invested)} recovered`" />
-        <StatCard v-else label="Spent on projects" :value="money(d.kpi.spent_all)" icon="mdi-hammer-wrench" color="secondary"
+        <StatCard v-else label="Spent on construction" :value="money(d.kpi.spent_by_category.construction || 0)" icon="mdi-hammer-wrench" color="secondary"
                   sub="Link projects to houses to track payback" to="/properties" />
       </v-col>
     </v-row>
@@ -76,7 +78,7 @@
               <template #append>
                 <div class="d-flex flex-column align-end ga-1">
                   <StatusChip :lease="l" />
-                  <v-btn v-if="l.status !== 'paid'" size="x-small" variant="text" color="primary" @click.prevent="paying = { leaseId: l.id }">Record</v-btn>
+                  <v-btn v-if="l.status !== 'paid'" v-edit size="x-small" variant="text" color="primary" @click.prevent="paying = { leaseId: l.id }">Record</v-btn>
                 </div>
               </template>
             </v-list-item>
@@ -151,6 +153,57 @@
       </v-col>
     </v-row>
 
+    <v-row v-if="d.former_owing.length || d.budgets.length || d.kpi.deposits_held || d.kpi.prepaid">
+      <v-col v-if="d.former_owing.length" cols="12" md="6" lg="4">
+        <v-card class="h-100">
+          <v-card-item>
+            <v-card-title class="text-title-large">Former tenants who owe</v-card-title>
+            <v-card-subtitle>Left before paying in full</v-card-subtitle>
+          </v-card-item>
+          <v-list density="comfortable" class="py-0">
+            <v-list-item v-for="l in d.former_owing" :key="l.id" :to="`/tenants/${l.tenant_id}`" :title="l.tenant_name"
+                         :subtitle="`${l.unit_name} · left ${date(l.end_date)}`">
+              <template #append><span class="money font-weight-semibold text-error">{{ money(l.arrears) }}</span></template>
+            </v-list-item>
+          </v-list>
+        </v-card>
+      </v-col>
+      <v-col v-if="d.budgets.length" cols="12" md="6" lg="4">
+        <v-card class="h-100">
+          <v-card-item>
+            <v-card-title class="text-title-large">Projects vs budget</v-card-title>
+            <v-card-subtitle>Projects in progress with a budget</v-card-subtitle>
+          </v-card-item>
+          <v-card-text class="d-flex flex-column ga-4">
+            <router-link v-for="b in d.budgets" :key="b.id" :to="`/projects/${b.id}`" class="text-decoration-none text-high-emphasis">
+              <div class="d-flex text-body-medium mb-1">
+                <span class="font-weight-medium">{{ b.name }}</span><v-spacer />
+                <span class="money" :class="{ 'text-error': b.spent > b.budget }">{{ compact(b.spent) }} / {{ compact(b.budget) }}</span>
+              </div>
+              <v-progress-linear :model-value="Math.min(100, (b.spent / b.budget) * 100)" :color="b.spent > b.budget ? 'error' : 'primary'"
+                                 bg-color="surface-variant" bg-opacity="1" rounded height="8" />
+            </router-link>
+          </v-card-text>
+        </v-card>
+      </v-col>
+      <v-col cols="12" md="6" lg="4">
+        <v-card class="h-100">
+          <v-card-item><v-card-title class="text-title-large">Money you hold</v-card-title></v-card-item>
+          <v-list density="comfortable" class="py-0">
+            <v-list-item prepend-icon="mdi-safe" title="Tenant deposits" subtitle="To be returned when tenants leave">
+              <template #append><span class="money font-weight-semibold">{{ money(d.kpi.deposits_held) }}</span></template>
+            </v-list-item>
+            <v-list-item prepend-icon="mdi-calendar-arrow-right" title="Rent paid in advance" subtitle="Already received for future months">
+              <template #append><span class="money font-weight-semibold">{{ money(d.kpi.prepaid) }}</span></template>
+            </v-list-item>
+            <v-list-item prepend-icon="mdi-wrench-clock" title="Running costs, last 12 months" to="/running-costs">
+              <template #append><span class="money font-weight-semibold">{{ money(d.kpi.running_12m) }}</span></template>
+            </v-list-item>
+          </v-list>
+        </v-card>
+      </v-col>
+    </v-row>
+
     <PaymentDialog v-if="paying" :lease-id="paying.leaseId" @close="paying = null" @saved="load" />
   </div>
   <div v-else class="d-flex justify-center pa-16"><v-progress-circular indeterminate color="primary" /></div>
@@ -176,7 +229,7 @@ const greeting = computed(() => {
   return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'
 })
 const months = computed(() => lastMonths(12, d.value.today))
-const recoveredPct = computed(() => (d.value.kpi.invested ? ((d.value.kpi.collected_linked / d.value.kpi.invested) * 100).toFixed(1) : 0))
+const recoveredPct = computed(() => (d.value.kpi.invested ? (((d.value.kpi.collected_linked - d.value.kpi.running_linked) / d.value.kpi.invested) * 100).toFixed(1) : 0))
 const chartSeries = computed(() => [
   { label: 'Rent received', color: 'primary', rows: d.value.series.rent },
   {

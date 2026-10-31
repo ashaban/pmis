@@ -13,8 +13,9 @@
     <template #item.amount="{ value }"><span class="money font-weight-semibold">{{ money(value) }}</span></template>
     <template #item.actions="{ item }">
       <div class="d-flex justify-end no-print">
-        <v-btn icon="mdi-pencil-outline" size="small" variant="text" @click="editing = item" />
-        <v-btn icon="mdi-delete-outline" size="small" variant="text" @click="remove(item)" />
+        <v-btn v-if="item.attachments" icon="mdi-paperclip" size="small" variant="text" color="primary" title="Receipts" @click="editing = item" />
+        <v-btn v-edit icon="mdi-pencil-outline" size="small" variant="text" @click="editing = item" />
+        <v-btn v-edit icon="mdi-delete-outline" size="small" variant="text" @click="remove(item)" />
       </div>
     </template>
     <template #tfoot>

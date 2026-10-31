@@ -24,8 +24,8 @@
           <v-list-item prepend-icon="mdi-delete-outline" title="Delete" :disabled="!!(p.children || p.direct_count)" @click="remove" />
         </v-list>
       </v-menu>
-      <v-btn variant="tonal" prepend-icon="mdi-file-tree-outline" @click="dialog = { type: 'project', parentId: p.id }">Sub-project</v-btn>
-      <v-btn color="primary" variant="flat" prepend-icon="mdi-receipt-text-plus-outline" @click="dialog = { type: 'expense' }">Add expense</v-btn>
+      <v-btn v-edit variant="tonal" prepend-icon="mdi-file-tree-outline" @click="dialog = { type: 'project', parentId: p.id }">Sub-project</v-btn>
+      <v-btn v-edit color="primary" variant="flat" prepend-icon="mdi-receipt-text-plus-outline" @click="dialog = { type: 'expense' }">Add expense</v-btn>
     </div>
 
     <v-row class="mb-2">

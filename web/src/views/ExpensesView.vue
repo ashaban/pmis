@@ -8,7 +8,7 @@
       <v-spacer />
       <v-btn variant="tonal" prepend-icon="mdi-printer-outline" class="no-print" @click="print">Print</v-btn>
       <v-btn variant="tonal" prepend-icon="mdi-download" class="no-print" @click="exportCsv">Export</v-btn>
-      <v-btn color="primary" variant="flat" prepend-icon="mdi-receipt-text-plus-outline" class="no-print" @click="adding = true">Add expense</v-btn>
+      <v-btn v-edit color="primary" variant="flat" prepend-icon="mdi-receipt-text-plus-outline" class="no-print" @click="adding = true">Add expense</v-btn>
     </div>
 
     <v-card class="mb-4 no-print">
@@ -20,6 +20,11 @@
           <v-col cols="6" md="2"><v-text-field v-model="filters.from" type="date" label="From" hide-details /></v-col>
           <v-col cols="6" md="2"><v-text-field v-model="filters.to" type="date" label="To" hide-details /></v-col>
           <v-col cols="12" md="3"><v-text-field v-model="filters.q" label="Item or description" prepend-inner-icon="mdi-magnify" clearable hide-details /></v-col>
+          <v-col cols="12">
+            <v-chip-group v-model="filters.category" color="primary">
+              <v-chip v-for="(c, key) in PROJECT_CATEGORIES" :key="key" :value="key" :prepend-icon="c.icon" variant="outlined" filter size="small">{{ c.label }}</v-chip>
+            </v-chip-group>
+          </v-col>
         </v-row>
       </v-card-text>
     </v-card>
@@ -54,7 +59,7 @@ import { api } from '../api.js'
 import ExpenseDialog from '../components/ExpenseDialog.vue'
 import ExpensesTable from '../components/ExpensesTable.vue'
 import ProjectTreePicker from '../components/ProjectTreePicker.vue'
-import { downloadCsv, money, todayIso } from '../format.js'
+import { downloadCsv, money, PROJECT_CATEGORIES, todayIso } from '../format.js'
 
 const route = useRoute()
 const router = useRouter()
@@ -66,6 +71,7 @@ const filters = reactive({
   from: route.query.from || '',
   to: route.query.to || '',
   q: route.query.q || '',
+  category: route.query.category || null,
 })
 const total = computed(() => rows.value.reduce((s, e) => s + e.amount, 0))
 
@@ -117,6 +123,7 @@ function exportCsv() {
 const print = () => window.print()
 
 onMounted(() => {
+  if (route.query.add) adding.value = true
   load()
   window.addEventListener('pmis:changed', load)
 })

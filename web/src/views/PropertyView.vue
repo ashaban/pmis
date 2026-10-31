@@ -8,8 +8,8 @@
         <div class="text-body-medium text-medium-emphasis">{{ [layoutLabel(d.property), d.property.location].filter(Boolean).join(' · ') }}</div>
       </div>
       <v-spacer />
-      <v-btn variant="tonal" prepend-icon="mdi-pencil-outline" @click="dialog = { type: 'property' }">Edit</v-btn>
-      <v-btn color="primary" variant="flat" prepend-icon="mdi-cash-plus" :disabled="!activeLeases.length" @click="dialog = { type: 'payment' }">Record rent</v-btn>
+      <v-btn v-edit variant="tonal" prepend-icon="mdi-pencil-outline" @click="dialog = { type: 'property' }">Edit</v-btn>
+      <v-btn v-edit color="primary" variant="flat" prepend-icon="mdi-cash-plus" :disabled="!activeLeases.length" @click="dialog = { type: 'payment' }">Record rent</v-btn>
     </div>
 
     <v-row class="mb-2">
@@ -19,7 +19,7 @@
       </v-col>
       <v-col cols="6" md="3">
         <StatCard label="Rent collected" :value="money(f.collected)" icon="mdi-cash-check" color="success"
-                  :sub="f.first_paid ? `since ${date(f.first_paid)}` : 'No payments yet'" />
+                  :sub="f.running ? `${money(f.net)} after ${money(f.running)} running costs` : f.first_paid ? `since ${date(f.first_paid)}` : 'No payments yet'" />
       </v-col>
       <v-col cols="6" md="3">
         <StatCard v-if="f.cost" :label="f.balance >= 0 ? 'Profit after cost' : 'Still to recover'" :value="money(Math.abs(f.balance))"
@@ -46,6 +46,7 @@
         <v-tab value="units" prepend-icon="mdi-door">Units</v-tab>
         <v-tab value="payments" prepend-icon="mdi-cash-multiple">Payments</v-tab>
         <v-tab value="history" prepend-icon="mdi-history">Tenancy history</v-tab>
+        <v-tab value="running" prepend-icon="mdi-wrench-clock">Running costs</v-tab>
         <v-tab value="costs" prepend-icon="mdi-chart-areaspline">Cost &amp; payback</v-tab>
       </v-tabs>
 
@@ -54,7 +55,7 @@
           <v-card-text>
             <div class="d-flex mb-4">
               <v-spacer />
-              <v-btn variant="tonal" prepend-icon="mdi-plus" @click="dialog = { type: 'unit' }">{{ isGorofa ? 'Add apartment' : 'Add house / apartment' }}</v-btn>
+              <v-btn v-edit variant="tonal" prepend-icon="mdi-plus" @click="dialog = { type: 'unit' }">{{ isGorofa ? 'Add apartment' : 'Add house / apartment' }}</v-btn>
             </div>
             <template v-for="group in unitGroups" :key="group.key">
               <div v-if="group.title" class="d-flex align-center ga-2 mb-3 mt-2">
@@ -87,6 +88,10 @@
                       </router-link>
                       <div v-else class="text-body-medium text-medium-emphasis">
                         No current tenant{{ u.default_rent ? ` · asking ${money(u.default_rent)}` : '' }}.
+                        <div v-if="u.vacancy?.vacant_since" class="text-warning text-body-small mt-1">
+                          <v-icon icon="mdi-timer-sand" size="14" /> Empty since {{ date(u.vacancy.vacant_since) }}
+                          ({{ u.vacancy.spells.at(-1).days }} days, ≈ {{ money(u.vacancy.spells.at(-1).lost_rent) }} rent missed)
+                        </div>
                       </div>
                       <div v-if="u.lease" class="d-flex justify-space-between text-body-small mt-3">
                         <span class="text-medium-emphasis">Paid until</span>
@@ -104,12 +109,12 @@
                     </v-card-text>
                     <v-card-actions>
                       <template v-if="u.lease">
-                        <v-btn size="small" color="primary" variant="tonal" prepend-icon="mdi-cash-plus" @click="dialog = { type: 'payment', leaseId: u.lease.id }">Pay</v-btn>
-                        <v-btn size="small" variant="text" @click="dialog = { type: 'end', lease: u.lease }">Move out</v-btn>
+                        <v-btn v-edit size="small" color="primary" variant="tonal" prepend-icon="mdi-cash-plus" @click="dialog = { type: 'payment', leaseId: u.lease.id }">Pay</v-btn>
+                        <v-btn v-edit size="small" variant="text" @click="dialog = { type: 'end', lease: u.lease }">Move out</v-btn>
                       </template>
-                      <v-btn v-else-if="u.is_active" size="small" color="primary" variant="tonal" prepend-icon="mdi-key" @click="dialog = { type: 'lease', unitId: u.id }">Move in</v-btn>
+                      <v-btn v-edit v-else-if="u.is_active" size="small" color="primary" variant="tonal" prepend-icon="mdi-key" @click="dialog = { type: 'lease', unitId: u.id }">Move in</v-btn>
                       <v-spacer />
-                      <v-btn size="small" icon="mdi-pencil-outline" variant="text" @click="dialog = { type: 'unit', unit: u }" />
+                      <v-btn v-edit size="small" icon="mdi-pencil-outline" variant="text" @click="dialog = { type: 'unit', unit: u }" />
                     </v-card-actions>
                   </v-card>
                 </v-col>
@@ -132,9 +137,21 @@
             <template #item.total_paid="{ value }"><span class="money font-weight-semibold">{{ money(value) }}</span></template>
             <template #item.status="{ item }"><StatusChip :lease="item" /></template>
             <template #item.actions="{ item }">
-              <v-btn icon="mdi-pencil-outline" size="small" variant="text" @click.stop="dialog = { type: 'lease', lease: item }" />
+              <v-btn v-edit icon="mdi-pencil-outline" size="small" variant="text" @click.stop="dialog = { type: 'lease', lease: item }" />
             </template>
           </v-data-table>
+        </v-window-item>
+
+        <v-window-item value="running">
+          <v-card-text class="d-flex pb-0">
+            <div class="text-body-small text-medium-emphasis">
+              Repairs, LUKU, water, land rent… These come off rent before the construction cost is paid back.
+              Last 12 months: <b>{{ money(f.running_12m) }}</b>.
+            </div>
+            <v-spacer />
+            <v-btn v-edit variant="tonal" size="small" prepend-icon="mdi-plus" @click="dialog = { type: 'running' }">Add</v-btn>
+          </v-card-text>
+          <RunningCostsTable :items="d.running_costs" @changed="load" />
         </v-window-item>
 
         <v-window-item value="costs">
@@ -150,7 +167,7 @@
                 <div class="d-flex align-center mb-2">
                   <div class="text-title-medium font-weight-semibold">Linked projects</div>
                   <v-spacer />
-                  <v-btn size="small" variant="tonal" prepend-icon="mdi-link-variant" @click="openLink">Change</v-btn>
+                  <v-btn v-edit size="small" variant="tonal" prepend-icon="mdi-link-variant" @click="openLink">Change</v-btn>
                 </div>
                 <div class="text-body-small text-medium-emphasis mb-3">Each project counts with all its sub-projects. Work for one unit only is linked on that unit.</div>
                 <v-list density="comfortable" class="py-0 border rounded-lg">
@@ -162,7 +179,7 @@
                 <div v-if="d.projects.length" class="mt-4"><RecoveryBar :f="f" /></div>
               </v-col>
             </v-row>
-            <template v-if="f.cost && d.units.length > 1">
+            <template v-if="f.cost && d.units.length >= 1">
               <div class="text-title-medium font-weight-semibold mt-6 mb-1">Per unit</div>
               <div class="text-body-small text-medium-emphasis mb-3">
                 Work linked to a unit is its own cost; the rest of the site's cost is shared across units in proportion to bedrooms.
@@ -171,7 +188,8 @@
                 <thead>
                   <tr>
                     <th>Unit</th><th class="text-end">Own cost</th><th class="text-end">Shared cost</th><th class="text-end">Total cost</th>
-                    <th class="text-end">Rent collected</th><th style="min-width: 160px">Recovered</th><th class="text-end">Payback</th>
+                    <th class="text-end">Rent collected</th><th class="text-end">Running</th><th style="min-width: 160px">Recovered</th>
+                    <th class="text-end">Payback</th><th class="text-end">Empty</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -181,8 +199,10 @@
                     <td class="text-end money">{{ money(u.finance.shared_cost) }}</td>
                     <td class="text-end money font-weight-semibold">{{ money(u.finance.cost) }}</td>
                     <td class="text-end money">{{ money(u.finance.collected) }}</td>
+                    <td class="text-end money">{{ money(u.finance.running) }}</td>
                     <td><RecoveryBar :f="u.finance" compact-mode /></td>
                     <td class="text-end text-no-wrap">{{ paybackOf(u.finance) }}</td>
+                    <td class="text-end text-no-wrap" :title="`≈ ${money(u.vacancy.lost_rent)} rent missed`">{{ u.vacancy.vacant_days ? `${u.vacancy.vacant_days} d` : '—' }}</td>
                   </tr>
                 </tbody>
               </v-table>
@@ -196,6 +216,7 @@
     <UnitDialog v-if="dialog?.type === 'unit'" :unit="dialog.unit" :property="d.property" @close="dialog = null" @saved="load" />
     <PaymentDialog v-if="dialog?.type === 'payment'" :lease-id="dialog.leaseId || (activeLeases.length === 1 ? activeLeases[0].id : undefined)" @close="dialog = null" @saved="load" />
     <LeaseDialog v-if="dialog?.type === 'lease'" :lease="dialog.lease" :unit-id="dialog.unitId" @close="dialog = null" @saved="load" />
+    <RunningCostDialog v-if="dialog?.type === 'running'" :property-id="d.property.id" @close="dialog = null" @saved="load" />
     <EndLeaseDialog v-if="dialog?.type === 'end'" :lease="dialog.lease" @close="dialog = null" @saved="load" />
     <FormDialog v-if="dialog?.type === 'link'" title="Link construction projects" icon="mdi-link-variant" width="640" :save="saveLinks" @close="dialog = null" @saved="load">
       <p class="text-body-medium text-medium-emphasis mb-4">Tick the projects whose spending built or maintains the whole of {{ d.property.name }}. Their sub-projects are included automatically.</p>
@@ -218,6 +239,8 @@ import ProjectTree from '../components/ProjectTree.vue'
 import PropertyDialog from '../components/PropertyDialog.vue'
 import RecoveryBar from '../components/RecoveryBar.vue'
 import RecoveryChart from '../components/RecoveryChart.vue'
+import RunningCostDialog from '../components/RunningCostDialog.vue'
+import RunningCostsTable from '../components/RunningCostsTable.vue'
 import StatCard from '../components/StatCard.vue'
 import StatusChip from '../components/StatusChip.vue'
 import UnitDialog from '../components/UnitDialog.vue'

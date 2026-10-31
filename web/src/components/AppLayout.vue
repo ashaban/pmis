@@ -30,13 +30,14 @@
     <template #append>
       <v-menu>
         <template #activator="{ props }">
-          <v-btn v-bind="props" color="primary" variant="flat" prepend-icon="mdi-plus" class="mr-2">
+          <v-btn v-edit v-bind="props" color="primary" variant="flat" prepend-icon="mdi-plus" class="mr-2">
             <span class="d-none d-sm-inline">Record</span>
           </v-btn>
         </template>
         <v-list density="compact" min-width="220">
           <v-list-item prepend-icon="mdi-cash-plus" title="Rent payment" @click="quick = 'payment'" />
           <v-list-item prepend-icon="mdi-receipt-text-plus-outline" title="Project expense" @click="quick = 'expense'" />
+          <v-list-item prepend-icon="mdi-wrench-clock" title="Running cost (repairs, LUKU…)" @click="quick = 'running'" />
           <v-list-item prepend-icon="mdi-account-plus-outline" title="New tenancy" @click="quick = 'lease'" />
         </v-list>
       </v-menu>
@@ -66,6 +67,7 @@
   <PaymentDialog v-if="quick === 'payment'" @close="quick = null" @saved="onSaved" />
   <ExpenseDialog v-if="quick === 'expense'" @close="quick = null" @saved="onSaved" />
   <LeaseDialog v-if="quick === 'lease'" @close="quick = null" @saved="onSaved" />
+  <RunningCostDialog v-if="quick === 'running'" @close="quick = null" @saved="onSaved" />
 </template>
 
 <script setup>
@@ -77,6 +79,7 @@ import { initials } from '../format.js'
 import ExpenseDialog from './ExpenseDialog.vue'
 import LeaseDialog from './LeaseDialog.vue'
 import PaymentDialog from './PaymentDialog.vue'
+import RunningCostDialog from './RunningCostDialog.vue'
 
 const { mobile } = useDisplay()
 const theme = useTheme()
@@ -93,6 +96,7 @@ const nav = [
       { title: 'Houses', icon: 'mdi-home-city-outline', to: '/properties' },
       { title: 'Wapangaji', icon: 'mdi-account-group-outline', to: '/tenants' },
       { title: 'Rent payments', icon: 'mdi-cash-multiple', to: '/payments' },
+      { title: 'Running costs', icon: 'mdi-wrench-clock', to: '/running-costs' },
     ],
   },
   {
@@ -100,9 +104,11 @@ const nav = [
     items: [
       { title: 'Projects', icon: 'mdi-hammer-wrench', to: '/projects' },
       { title: 'Expenditure report', icon: 'mdi-file-chart-outline', to: '/expenses' },
+      { title: 'Material prices', icon: 'mdi-chart-line', to: '/prices' },
       { title: 'Mafundi', icon: 'mdi-account-hard-hat-outline', to: '/technicians' },
     ],
   },
+  { title: 'Reports', items: [{ title: 'Annual report', icon: 'mdi-file-chart-check-outline', to: '/reports/annual' }] },
 ]
 
 const THEMES = ['system', 'light', 'dark']

@@ -13,19 +13,21 @@
 
     <v-alert v-if="lease && !payment" density="compact" variant="tonal" :color="STATUS[lease.status]?.color" class="mb-4">
       Rent {{ money(lease.monthly_rent) }}/month · paid until <b>{{ date(lease.paid_until) }}</b>
-      <span v-if="lease.arrears"> · arrears {{ money(lease.arrears) }}</span>
+      <span v-if="lease.arrears"> · owes <b>{{ money(lease.arrears) }}</b></span>
+      <span v-else-if="lease.credit"> · {{ money(lease.credit) }} paid in advance</span>
+      <span v-if="lease.partial"> ({{ money(lease.partial) }} already paid toward the next month)</span>
     </v-alert>
 
     <v-row dense>
       <v-col cols="12" sm="4">
-        <v-text-field v-model.number="form.months" type="number" label="Months" min="0.5" step="0.5" :rules="[req, positive]" @update:model-value="recalc" />
+        <v-text-field v-model.number="form.months" type="number" label="Months" min="1" step="1" :rules="[req, positive]" @update:model-value="suggest" />
       </v-col>
       <v-col cols="12" sm="8">
         <v-text-field v-model.number="form.amount" type="number" label="Amount received" suffix="TZS" :rules="[req, nonNegative]"
-                      :hint="expected !== null && expected !== Number(form.amount) ? `Expected ${money(expected)}` : ''" persistent-hint />
+                      :hint="expected !== null && expected !== Number(form.amount) ? `Expected ${money(expected)} — any difference stays on the balance` : ''" persistent-hint />
       </v-col>
       <v-col cols="6">
-        <v-text-field v-model="form.period_start" type="date" label="Covers from" :rules="[req]" @update:model-value="recalc" />
+        <v-text-field v-model="form.period_start" type="date" label="Covers from" :rules="[req]" />
       </v-col>
       <v-col cols="6">
         <v-text-field v-model="form.period_end" type="date" label="Until (next due)" :rules="[req, after]" />
@@ -49,7 +51,7 @@
 <script setup>
 import { computed, onMounted, reactive, ref } from 'vue'
 import { api } from '../api.js'
-import { addMonths, date, money, PAYMENT_METHODS, STATUS, todayIso } from '../format.js'
+import { date, money, PAYMENT_METHODS, STATUS, todayIso } from '../format.js'
 import FormDialog from './FormDialog.vue'
 import { nonNegative, positive, req } from './rules.js'
 import StatusChip from './StatusChip.vue'
@@ -73,29 +75,20 @@ const form = reactive({
 })
 
 const leaseItems = computed(() => leases.value.map((l) => ({ ...l, label: `${l.tenant_name} — ${l.unit_name}, ${l.property_name}` })))
-const expected = computed(() => (lease.value && form.months ? Math.round(form.months * lease.value.monthly_rent) : null))
+const expected = ref(null)
 const after = (v) => !form.period_start || !v || v > form.period_start || 'Must be after the start'
 
-// Whole months move the end date by calendar months; half months add 15 days.
-function recalc() {
-  if (!lease.value || !form.period_start || !form.months) return
-  const whole = Math.floor(form.months)
-  let end = addMonths(form.period_start, whole)
-  if (form.months - whole >= 0.5) {
-    const d = new Date(`${end}T00:00:00Z`)
-    d.setUTCDate(d.getUTCDate() + 15)
-    end = d.toISOString().slice(0, 10)
-  }
-  form.period_end = end
-  form.amount = expected.value
+// The server prices the months at the rates in force and starts them where the money ran out.
+async function suggest() {
+  if (!lease.value || !form.months || props.payment) return
+  const next = await api.get(`/leases/${lease.value.id}/next-payment`, { months: form.months })
+  Object.assign(form, { period_start: next.period_start, period_end: next.period_end, amount: next.amount })
+  expected.value = next.amount
 }
 
 function pickLease(id) {
   lease.value = leases.value.find((l) => l.id === id) || null
-  if (lease.value && !props.payment) {
-    form.period_start = lease.value.paid_until || lease.value.start_date
-    recalc()
-  }
+  suggest()
 }
 
 onMounted(async () => {

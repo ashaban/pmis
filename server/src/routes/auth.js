@@ -1,5 +1,5 @@
 import { Router } from 'express'
-import { clearSession, hashPassword, requireAuth, setSession, verifyLogin } from '../auth.js'
+import { clearSession, hashPassword, loginThrottle, requireAuth, setSession, verifyLogin } from '../auth.js'
 import { query } from '../db.js'
 import { bad, HttpError } from '../http.js'
 
@@ -8,10 +8,16 @@ const r = Router()
 r.post('/login', async (req, res) => {
   const { username, password } = req.body || {}
   if (!username || !password) throw bad('Enter your username and password')
+  const throttle = loginThrottle(`${req.ip}|${String(username).trim().toLowerCase()}`)
+  if (throttle.blockedFor) throw new HttpError(429, `Too many attempts. Try again in ${throttle.blockedFor} minute(s).`)
   const user = await verifyLogin(String(username).trim(), String(password))
-  if (!user) throw new HttpError(401, 'Wrong username or password')
+  if (!user) {
+    throttle.fail()
+    throw new HttpError(401, 'Wrong username or password')
+  }
+  throttle.clear()
   setSession(res, user)
-  res.json({ id: user.id, full_name: user.full_name, username: user.username })
+  res.json({ id: user.id, full_name: user.full_name, username: user.username, role: user.role })
 })
 
 r.post('/logout', (req, res) => {

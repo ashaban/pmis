@@ -32,15 +32,19 @@ test('payback uses rent net of running costs', () => {
 
 test('rollup adds sub-project spending up the tree', () => {
   const rows = rollup([
-    { id: 1, parent_id: null, direct_total: 10, direct_count: 1 },
-    { id: 2, parent_id: 1, direct_total: 5, direct_count: 2 },
-    { id: 3, parent_id: 2, direct_total: 1, direct_count: 1 },
+    { id: 1, parent_id: null, direct_total: 10, direct_count: 1, first_spent: '2026-05-02', last_spent: '2026-05-02' },
+    { id: 2, parent_id: 1, direct_total: 5, direct_count: 2, first_spent: '2019-07-31', last_spent: '2019-11-15' },
+    { id: 3, parent_id: 2, direct_total: 1, direct_count: 1, first_spent: '2023-09-21', last_spent: '2023-09-25' },
   ])
   const byId = Object.fromEntries(rows.map((r) => [r.id, r]))
   assert.equal(byId[1].total, 16)
   assert.equal(byId[2].total, 6)
   assert.equal(byId[1].count, 4)
   assert.equal(byId[1].children, 1)
+  // Car Purchase: LC250 directly on it, older cars in sub-projects.
+  assert.equal(byId[1].first_spent, '2019-07-31')
+  assert.equal(byId[1].last_spent, '2026-05-02')
+  assert.equal(byId[2].last_spent, '2023-09-25')
 })
 
 test('vacancy: gap between tenants and empty-since for a vacant unit', () => {

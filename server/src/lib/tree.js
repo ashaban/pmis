@@ -22,9 +22,12 @@ export const PROPERTY_COST_PROJECTS_CTE = `
       from (${PROPERTY_LINKS_SQL}) l join project_tree t on l.project_id = any(t.ids)
   )`
 
-// Rolls each project's own expense total up through its ancestors.
+// Rolls each project's own expense total, count and first/last expense date up through its
+// ancestors. first_spent/last_spent cover the whole sub-tree; direct_* stay the project's own.
 export function rollup(projects) {
   const byId = new Map(projects.map((p) => [p.id, { ...p, total: Number(p.direct_total) || 0, count: Number(p.direct_count) || 0, children: 0 }]))
+  const earlier = (a, b) => (!a ? b : !b ? a : a < b ? a : b)
+  const later = (a, b) => (!a ? b : !b ? a : a > b ? a : b)
   for (const p of projects) {
     let parent = byId.get(p.parent_id)
     if (parent) parent.children += 1
@@ -32,6 +35,8 @@ export function rollup(projects) {
     while (parent && !seen.has(parent.id)) {
       parent.total += Number(p.direct_total) || 0
       parent.count += Number(p.direct_count) || 0
+      parent.first_spent = earlier(parent.first_spent, p.first_spent)
+      parent.last_spent = later(parent.last_spent, p.last_spent)
       seen.add(parent.id)
       parent = byId.get(parent.parent_id)
     }

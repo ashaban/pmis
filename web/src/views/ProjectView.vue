@@ -58,6 +58,10 @@
             <v-card-subtitle>Share of {{ money(p.total) }}</v-card-subtitle>
           </v-card-item>
           <v-list density="comfortable" class="py-0">
+            <v-list-item v-if="p.direct_count" :title="`Directly on ${p.name}`" :subtitle="directItems" @click="includeSub = false">
+              <v-progress-linear :model-value="p.total ? (p.direct_total / p.total) * 100 : 0" color="secondary" bg-color="surface-variant" bg-opacity="1" rounded height="5" class="mt-1" />
+              <template #append><span class="money font-weight-semibold ml-4">{{ money(p.direct_total) }}</span></template>
+            </v-list-item>
             <v-list-item v-for="c in sortedChildren" :key="c.id" :to="`/projects/${c.id}`">
               <v-list-item-title class="font-weight-medium d-flex align-center">
                 {{ c.name }}
@@ -129,6 +133,11 @@ const crumbs = computed(() => [
   { title: p.value.name, disabled: true },
 ])
 const sortedChildren = computed(() => [...d.value.children].sort((a, b) => b.total - a.total))
+// Expenses recorded on this project itself rather than a sub-project, e.g. "LC250 Prado".
+const directItems = computed(() => {
+  const names = expenses.value.filter((e) => e.project_id === p.value.id).map((e) => e.item_name)
+  return names.length ? `${names.slice(0, 3).join(', ')}${names.length > 3 ? ` +${names.length - 3} more` : ''} · not in a sub-project` : `${p.value.direct_count} items not in a sub-project`
+})
 const monthSpan = computed(() => {
   const a = p.value.first_spent.slice(0, 7)
   const b = p.value.last_spent.slice(0, 7)

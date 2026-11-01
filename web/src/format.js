@@ -16,10 +16,22 @@ export function compact(v) {
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 
+// All dates in the UI read DD/MM/YYYY.
 export function date(s) {
   if (!s) return '—'
   const [y, m, d] = String(s).slice(0, 10).split('-')
-  return `${Number(d)} ${MONTHS[Number(m) - 1]} ${y}`
+  return `${d}/${m}/${y}`
+}
+
+// "13/10/2026", "13-10-2026", "13.10.2026", "13102026" or "1/2/2026" → "2026-10-13"; null if not a real date.
+export function parseDate(text) {
+  const t = String(text || '').trim()
+  let m = t.match(/^(\d{1,2})[/.\-\s](\d{1,2})[/.\-\s](\d{4})$/) || t.match(/^(\d{2})(\d{2})(\d{4})$/)
+  if (!m) return null
+  const [d, mo, y] = [Number(m[1]), Number(m[2]), Number(m[3])]
+  const dt = new Date(Date.UTC(y, mo - 1, d))
+  if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d) return null
+  return dt.toISOString().slice(0, 10)
 }
 
 export const monthLabel = (ym) => `${MONTHS[Number(ym.slice(5, 7)) - 1]} ${ym.slice(2, 4)}`

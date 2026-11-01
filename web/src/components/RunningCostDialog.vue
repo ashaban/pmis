@@ -12,7 +12,7 @@
       <v-col cols="12" sm="6">
         <v-combobox v-model="form.category" :items="categories" label="Category" :rules="[req]" />
       </v-col>
-      <v-col cols="6" sm="3"><v-text-field v-model="form.spent_on" type="date" label="Date" :rules="[req]" /></v-col>
+      <v-col cols="6" sm="3"><DateField v-model="form.spent_on" label="Date" :rules="[req]" /></v-col>
       <v-col cols="6" sm="3"><v-text-field v-model.number="form.amount" type="number" label="Amount" :rules="[req, nonNegative]" /></v-col>
     </v-row>
     <v-textarea v-model="form.description" label="What was it?" />

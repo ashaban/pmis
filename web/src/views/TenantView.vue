@@ -77,6 +77,7 @@
             <v-card-subtitle>{{ date(lease.start_date) }} – {{ lease.end_date ? date(lease.end_date) : 'now' }}</v-card-subtitle>
             <template #append>
               <div class="d-flex flex-wrap ga-1 justify-end">
+                <v-btn size="small" color="primary" variant="tonal" prepend-icon="mdi-printer-outline" :to="`/leases/${lease.id}/payments-print`">Print payments</v-btn>
                 <v-btn size="small" variant="text" prepend-icon="mdi-file-document-outline" :to="`/leases/${lease.id}/statement`">Statement</v-btn>
                 <v-btn size="small" variant="text" prepend-icon="mdi-file-sign" :to="`/leases/${lease.id}/agreement`">Agreement</v-btn>
                 <v-menu>

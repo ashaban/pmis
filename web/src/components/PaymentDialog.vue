@@ -23,17 +23,17 @@
         <v-text-field v-model.number="form.months" type="number" label="Months" min="1" step="1" :rules="[req, positive]" @update:model-value="suggest" />
       </v-col>
       <v-col cols="12" sm="8">
-        <v-text-field v-model.number="form.amount" type="number" label="Amount received" suffix="TZS" :rules="[req, nonNegative]"
+        <v-text-field v-model.number="form.amount" type="number" label="Amount received" suffix="TZS" :rules="[req, nonNegative]" @change="followAmount"
                       :hint="expected !== null && expected !== Number(form.amount) ? `Expected ${money(expected)} — any difference stays on the balance` : ''" persistent-hint />
       </v-col>
       <v-col cols="6">
-        <v-text-field v-model="form.period_start" type="date" label="Covers from" :rules="[req]" />
+        <DateField v-model="form.period_start" label="Covers from" :rules="[req]" />
       </v-col>
       <v-col cols="6">
-        <v-text-field v-model="form.period_end" type="date" label="Until (next due)" :rules="[req, after]" />
+        <DateField v-model="form.period_end" label="Until (next due)" :rules="[req, after]" />
       </v-col>
       <v-col cols="12" sm="6">
-        <v-text-field v-model="form.paid_on" type="date" label="Date received" :rules="[req]" />
+        <DateField v-model="form.paid_on" label="Date received" :rules="[req]" />
       </v-col>
       <v-col cols="12" sm="6">
         <v-combobox v-model="form.method" :items="PAYMENT_METHODS" label="Method" />
@@ -51,7 +51,7 @@
 <script setup>
 import { computed, onMounted, reactive, ref } from 'vue'
 import { api } from '../api.js'
-import { date, money, PAYMENT_METHODS, STATUS, todayIso } from '../format.js'
+import { addMonths, date, money, PAYMENT_METHODS, STATUS, todayIso } from '../format.js'
 import FormDialog from './FormDialog.vue'
 import { nonNegative, positive, req } from './rules.js'
 import StatusChip from './StatusChip.vue'
@@ -84,6 +84,17 @@ async function suggest() {
   const next = await api.get(`/leases/${lease.value.id}/next-payment`, { months: form.months })
   Object.assign(form, { period_start: next.period_start, period_end: next.period_end, amount: next.amount })
   expected.value = next.amount
+}
+
+// A different amount than suggested covers a different number of whole months; keep the
+// period (which is printed on receipts and payment records) in step with the money.
+function followAmount() {
+  if (!lease.value || props.payment || !form.period_start || !(form.amount > 0)) return
+  const months = Math.floor(form.amount / lease.value.current_rent)
+  if (months >= 1) {
+    form.months = months
+    form.period_end = addMonths(form.period_start, months)
+  }
 }
 
 function pickLease(id) {

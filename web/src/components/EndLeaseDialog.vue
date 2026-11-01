@@ -1,7 +1,7 @@
 <template>
   <FormDialog title="Move out" :subtitle="`${lease.tenant_name} · ${lease.unit_name}`" icon="mdi-logout" action="End tenancy"
               :save="save" @close="$emit('close')" @saved="$emit('saved', $event)">
-    <v-text-field v-model="end" type="date" label="Moved out on" :rules="[req]" />
+    <DateField v-model="end" label="Moved out on" :rules="[req]" />
     <v-alert v-if="lease.status === 'overdue'" type="warning" variant="tonal" density="compact" class="mb-4">
       Rent is paid only until {{ date(lease.paid_until) }} ({{ money(lease.arrears) }} outstanding). Record any final payment before ending.
     </v-alert>

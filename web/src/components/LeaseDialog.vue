@@ -18,7 +18,7 @@
     <v-text-field v-if="isNewTenant" v-model="newPhone" label="New tenant's phone" prepend-inner-icon="mdi-phone-outline" />
     <v-row dense>
       <v-col cols="12" sm="6">
-        <v-text-field v-model="form.start_date" type="date" label="Move-in date" :rules="[req]" />
+        <DateField v-model="form.start_date" label="Move-in date" :rules="[req]" />
       </v-col>
       <v-col cols="12" sm="6">
         <v-text-field v-model.number="form.monthly_rent" type="number" label="Monthly rent" suffix="TZS" :rules="[req, positive]" />
@@ -27,7 +27,7 @@
         <v-text-field v-model.number="form.deposit" type="number" label="Deposit held" suffix="TZS" :rules="[nonNegative]" />
       </v-col>
       <v-col v-if="lease" cols="12" sm="6">
-        <v-text-field v-model="form.end_date" type="date" label="Moved out on" clearable hint="Leave empty while the tenant stays" persistent-hint />
+        <DateField v-model="form.end_date" label="Moved out on" clearable hint="Leave empty while the tenant stays" persistent-hint />
       </v-col>
       <v-col cols="12">
         <v-textarea v-model="form.notes" label="Notes" />

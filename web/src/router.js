@@ -11,6 +11,7 @@ const routes = [
   { path: '/payments', name: 'payments', component: () => import('./views/PaymentsView.vue'), meta: { title: 'Rent payments' } },
   { path: '/payments/:id/receipt', name: 'receipt', component: () => import('./views/ReceiptView.vue'), meta: { title: 'Receipt', bare: true } },
   { path: '/leases/:id/statement', name: 'statement', component: () => import('./views/StatementView.vue'), meta: { title: 'Statement', bare: true } },
+  { path: '/leases/:id/payments-print', name: 'payment-record', component: () => import('./views/PaymentRecordView.vue'), meta: { title: 'Payment record', bare: true } },
   { path: '/leases/:id/agreement', name: 'agreement', component: () => import('./views/AgreementView.vue'), meta: { title: 'Agreement', bare: true } },
   { path: '/reports/annual', name: 'annual', component: () => import('./views/AnnualReportView.vue'), meta: { title: 'Annual report' } },
   { path: '/running-costs', name: 'running', component: () => import('./views/RunningCostsView.vue'), meta: { title: 'Running costs' } },

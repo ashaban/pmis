@@ -16,8 +16,8 @@
           <v-col cols="12" sm="6" md="3">
             <v-select v-model="filters.property_id" :items="properties" item-value="id" item-title="name" label="House" clearable hide-details />
           </v-col>
-          <v-col cols="6" md="2"><v-text-field v-model="filters.from" type="date" label="From" hide-details /></v-col>
-          <v-col cols="6" md="2"><v-text-field v-model="filters.to" type="date" label="To" hide-details /></v-col>
+          <v-col cols="6" md="2"><DateField v-model="filters.from" label="From" hide-details /></v-col>
+          <v-col cols="6" md="2"><DateField v-model="filters.to" label="To" hide-details /></v-col>
           <v-col cols="12" md="5">
             <v-text-field v-model="search" label="Search tenant, unit, reference…" prepend-inner-icon="mdi-magnify" clearable hide-details />
           </v-col>

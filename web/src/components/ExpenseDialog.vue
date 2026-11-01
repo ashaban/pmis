@@ -15,7 +15,7 @@
         </v-combobox>
       </v-col>
       <v-col cols="12" sm="4">
-        <v-text-field v-model="form.spent_on" type="date" label="Date" :rules="[req]" />
+        <DateField v-model="form.spent_on" label="Date" :rules="[req]" />
       </v-col>
       <v-col cols="5" sm="4">
         <v-text-field v-model.number="form.quantity" type="number" label="Quantity" step="any" :rules="[req, positive]" />

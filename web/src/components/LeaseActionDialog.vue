@@ -4,7 +4,7 @@
     <template v-if="mode === 'rent'">
       <v-alert density="compact" variant="tonal" class="mb-4">Current rent {{ money(lease.monthly_rent) }}/month. Months before the date keep their old rate.</v-alert>
       <v-row dense>
-        <v-col cols="12" sm="6"><v-text-field v-model="form.effective_from" type="date" label="New rent from" :rules="[req]" /></v-col>
+        <v-col cols="12" sm="6"><DateField v-model="form.effective_from" label="New rent from" :rules="[req]" /></v-col>
         <v-col cols="12" sm="6"><v-text-field v-model.number="form.monthly_rent" type="number" label="New monthly rent" suffix="TZS" :rules="[req, positive]" /></v-col>
       </v-row>
       <v-textarea v-model="form.notes" label="Note (e.g. agreed at renewal)" />
@@ -16,7 +16,7 @@
         <v-btn value="charge" prepend-icon="mdi-plus-circle-outline">Extra charge</v-btn>
       </v-btn-toggle>
       <v-row dense>
-        <v-col cols="12" sm="6"><v-text-field v-model="form.adjusted_on" type="date" label="Date" :rules="[req]" /></v-col>
+        <v-col cols="12" sm="6"><DateField v-model="form.adjusted_on" label="Date" :rules="[req]" /></v-col>
         <v-col cols="12" sm="6"><v-text-field v-model.number="form.amount" type="number" label="Amount" suffix="TZS" :rules="[req, positive]" /></v-col>
       </v-row>
       <v-text-field v-model="form.reason" :label="direction === 'waive' ? 'Reason (e.g. agreed discount, repairs paid by tenant)' : 'Reason (e.g. damage, LUKU owed)'" :rules="[req]" />
@@ -32,7 +32,7 @@
         <v-btn value="deducted">Kept for damage</v-btn>
       </v-btn-toggle>
       <v-row dense>
-        <v-col cols="12" sm="6"><v-text-field v-model="form.happened_on" type="date" label="Date" :rules="[req]" /></v-col>
+        <v-col cols="12" sm="6"><DateField v-model="form.happened_on" label="Date" :rules="[req]" /></v-col>
         <v-col cols="12" sm="6"><v-text-field v-model.number="form.amount" type="number" label="Amount" suffix="TZS" :rules="[req, positive]" /></v-col>
       </v-row>
       <v-textarea v-model="form.notes" label="Notes" />

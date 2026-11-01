@@ -14,8 +14,8 @@
         <v-row dense>
           <v-col cols="12" sm="6" md="3"><v-select v-model="filters.property_id" :items="properties" item-value="id" item-title="name" label="Property" clearable hide-details /></v-col>
           <v-col cols="12" sm="6" md="3"><v-select v-model="filters.category" :items="categories" label="Category" clearable hide-details /></v-col>
-          <v-col cols="6" md="3"><v-text-field v-model="filters.from" type="date" label="From" hide-details /></v-col>
-          <v-col cols="6" md="3"><v-text-field v-model="filters.to" type="date" label="To" hide-details /></v-col>
+          <v-col cols="6" md="3"><DateField v-model="filters.from" label="From" hide-details /></v-col>
+          <v-col cols="6" md="3"><DateField v-model="filters.to" label="To" hide-details /></v-col>
         </v-row>
       </v-card-text>
       <RunningCostsTable :items="rows" show-property @changed="load" />

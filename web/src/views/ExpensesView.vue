@@ -17,8 +17,8 @@
           <v-col cols="12" md="5">
             <ProjectTreePicker v-model="filters.project_id" label="Project (includes sub-projects)" hide-details clearable />
           </v-col>
-          <v-col cols="6" md="2"><v-text-field v-model="filters.from" type="date" label="From" hide-details /></v-col>
-          <v-col cols="6" md="2"><v-text-field v-model="filters.to" type="date" label="To" hide-details /></v-col>
+          <v-col cols="6" md="2"><DateField v-model="filters.from" label="From" hide-details /></v-col>
+          <v-col cols="6" md="2"><DateField v-model="filters.to" label="To" hide-details /></v-col>
           <v-col cols="12" md="3"><v-text-field v-model="filters.q" label="Item or description" prepend-inner-icon="mdi-magnify" clearable hide-details /></v-col>
           <v-col cols="12">
             <v-chip-group v-model="filters.category" color="primary">

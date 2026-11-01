@@ -9,8 +9,8 @@
         <v-select v-model="form.category" :items="categories" label="Category" :disabled="!!form.parent_id"
                   :hint="form.parent_id ? 'Sub-projects take their category from the parent' : ''" persistent-hint />
       </v-col>
-      <v-col cols="6" sm="4"><v-text-field v-model="form.start_date" type="date" label="Start" /></v-col>
-      <v-col cols="6" sm="4"><v-text-field v-model="form.end_date" type="date" label="End" /></v-col>
+      <v-col cols="6" sm="4"><DateField v-model="form.start_date" label="Start" /></v-col>
+      <v-col cols="6" sm="4"><DateField v-model="form.end_date" label="End" /></v-col>
       <v-col cols="12" sm="4"><v-text-field v-model.number="form.budget" type="number" label="Budget" suffix="TZS" /></v-col>
       <v-col cols="12" sm="4">
         <v-autocomplete v-model="form.technician_id" :items="technicians" item-value="id" item-title="full_name" label="Fundi" clearable />

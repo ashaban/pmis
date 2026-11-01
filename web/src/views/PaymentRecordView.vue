@@ -18,6 +18,7 @@
         </v-card>
       </div>
 
+      <v-theme-provider theme="light">
       <v-card class="doc pa-8" border>
         <div class="d-flex align-start mb-6">
           <div>
@@ -90,6 +91,7 @@
           <div class="sign">Sahihi / Signature</div>
         </div>
       </v-card>
+      </v-theme-provider>
     </div>
   </v-main>
 </template>

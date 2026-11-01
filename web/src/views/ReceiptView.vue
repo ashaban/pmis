@@ -6,6 +6,7 @@
         <v-spacer />
         <v-btn color="primary" variant="flat" prepend-icon="mdi-printer" @click="print">Print</v-btn>
       </div>
+      <v-theme-provider theme="light">
       <v-card class="receipt pa-8" :border="true">
         <div class="d-flex align-start mb-8">
           <div>
@@ -54,6 +55,7 @@
           <div class="sign">Received by {{ p.received_by || '' }}</div>
         </div>
       </v-card>
+      </v-theme-provider>
     </div>
   </v-main>
 </template>

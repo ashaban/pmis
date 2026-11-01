@@ -37,3 +37,30 @@ body { font-feature-settings: 'cv11', 'ss01'; }
 a:not([class*='v-']):not(.text-high-emphasis) { color: rgb(var(--v-theme-primary)); }
 .v-card-title { font-weight: 600; }
 .nav .v-list-item__spacer { width: 16px !important; }
+
+/* Paper is light: whatever theme is on screen, print dark text on white and keep the
+   tinted boxes and coloured figures (browsers drop "background graphics" by default). */
+@media print {
+  :root { color-scheme: light; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  html, body, .v-application, .v-main { background: #fff !important; }
+  .v-theme--dark {
+    --v-theme-background: 255, 255, 255;
+    --v-theme-surface: 255, 255, 255;
+    --v-theme-surface-variant: 238, 242, 244;
+    --v-theme-on-background: 0, 0, 0;
+    --v-theme-on-surface: 0, 0, 0;
+    --v-theme-on-surface-variant: 51, 65, 85;
+    --v-theme-primary: 15, 118, 110;
+    --v-theme-secondary: 180, 83, 9;
+    --v-theme-success: 21, 128, 61;
+    --v-theme-warning: 217, 119, 6;
+    --v-theme-error: 220, 38, 38;
+    --v-theme-info: 37, 99, 235;
+    --v-border-color: 0, 0, 0;
+  }
+  .v-application { --v-high-emphasis-opacity: 1; --v-medium-emphasis-opacity: 0.72; }
+  .v-card, .v-table { box-shadow: none !important; }
+  /* Canvases keep their on-screen pixel width; scale them to the page instead of cropping. */
+  canvas { max-width: 100% !important; height: auto !important; }
+}

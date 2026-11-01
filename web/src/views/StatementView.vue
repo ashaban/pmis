@@ -6,6 +6,7 @@
         <v-spacer />
         <v-btn color="primary" variant="flat" prepend-icon="mdi-printer" @click="print">Print / PDF</v-btn>
       </div>
+      <v-theme-provider theme="light">
       <v-card class="doc pa-8" border>
         <div class="d-flex align-start mb-6">
           <div>
@@ -38,6 +39,7 @@
           <template v-if="Number(l.deposit_held)"> · Amana iliyoshikiliwa / Deposit held {{ money(l.deposit_held) }}</template>
         </div>
       </v-card>
+      </v-theme-provider>
     </div>
   </v-main>
 </template>

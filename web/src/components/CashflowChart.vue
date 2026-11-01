@@ -8,7 +8,7 @@
 import { BarElement, CategoryScale, Chart, Legend, LinearScale, LineElement, PointElement, Tooltip, LineController, BarController, Filler } from 'chart.js'
 import { computed } from 'vue'
 import { Bar } from 'vue-chartjs'
-import { useTheme } from 'vuetify'
+import { usePrintPalette } from './usePrintPalette.js'
 import { compact, money, monthLabel } from '../format.js'
 
 Chart.register(BarElement, BarController, LineElement, LineController, PointElement, CategoryScale, LinearScale, Tooltip, Legend, Filler)
@@ -21,9 +21,9 @@ const props = defineProps({
   stacked: Boolean,
 })
 
-const theme = useTheme()
+const palette = usePrintPalette()
 // Series colours may be theme names ('primary') or literal hex values.
-const resolve = (c) => theme.current.value.colors[c] || c
+const resolve = (c) => palette.value.colors[c] || c
 
 const data = computed(() => ({
   labels: props.months.map(monthLabel),
@@ -48,7 +48,7 @@ const data = computed(() => ({
 }))
 
 const options = computed(() => {
-  const dark = theme.current.value.dark
+  const dark = palette.value.dark
   const grid = dark ? 'rgba(255,255,255,.07)' : 'rgba(15,23,42,.06)'
   const tick = dark ? 'rgba(255,255,255,.6)' : 'rgba(15,23,42,.6)'
   return {

@@ -8,7 +8,7 @@
 import { CategoryScale, Chart, Filler, Legend, LinearScale, LineController, LineElement, PointElement, Tooltip } from 'chart.js'
 import { computed } from 'vue'
 import { Line } from 'vue-chartjs'
-import { useTheme } from 'vuetify'
+import { usePrintPalette } from './usePrintPalette.js'
 import { compact, money, monthLabel, todayIso } from '../format.js'
 
 Chart.register(LineController, LineElement, PointElement, CategoryScale, LinearScale, Tooltip, Legend, Filler)
@@ -20,7 +20,7 @@ const props = defineProps({
   rent: { type: Array, default: () => [] },     // [{ month, total }]
   height: { type: Number, default: 280 },
 })
-const theme = useTheme()
+const palette = usePrintPalette()
 
 const months = computed(() => {
   const all = [...props.cost, ...props.rent].map((r) => r.month).sort()
@@ -44,7 +44,7 @@ function running(rows) {
 }
 
 const data = computed(() => {
-  const c = theme.current.value.colors
+  const c = palette.value.colors
   return {
     labels: months.value.map(monthLabel),
     datasets: [
@@ -55,7 +55,7 @@ const data = computed(() => {
 })
 
 const options = computed(() => {
-  const dark = theme.current.value.dark
+  const dark = palette.value.dark
   const tick = dark ? 'rgba(255,255,255,.6)' : 'rgba(15,23,42,.6)'
   return {
     responsive: true,

@@ -7,6 +7,7 @@
         <span class="text-body-small text-medium-emphasis mr-2">Fill in the blanks, then print. Review the terms before signing.</span>
         <v-btn color="primary" variant="flat" prepend-icon="mdi-printer" @click="print">Print / PDF</v-btn>
       </div>
+      <v-theme-provider theme="light">
       <v-card class="doc pa-10" border>
         <div class="text-center mb-6">
           <div class="text-headline-small font-weight-bold">MKATABA WA PANGO LA NYUMBA</div>
@@ -48,6 +49,7 @@
           <v-col cols="6" class="mt-8"><div class="sign">Shahidi (Jina na sahihi)</div></v-col>
         </v-row>
       </v-card>
+      </v-theme-provider>
     </div>
   </v-main>
 </template>

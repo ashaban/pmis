@@ -54,16 +54,16 @@ import { Chart, Legend, LinearScale, PointElement, LineElement, Tooltip, Scatter
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { Scatter } from 'vue-chartjs'
-import { useTheme } from 'vuetify'
 import { api } from '../api.js'
 import StatCard from '../components/StatCard.vue'
+import { usePrintPalette } from '../components/usePrintPalette.js'
 import { compact, date, money, num, PROPERTY_COLORS } from '../format.js'
 
 Chart.register(ScatterController, PointElement, LineElement, LinearScale, Tooltip, Legend)
 
 const route = useRoute()
 const router = useRouter()
-const theme = useTheme()
+const palette = usePrintPalette()
 const items = ref([])
 const top = ref([])
 const picked = ref(route.query.items ? String(route.query.items).split('|') : [])
@@ -99,8 +99,8 @@ const chartData = computed(() => {
   }
 })
 const chartOptions = computed(() => {
-  const tick = theme.current.value.dark ? 'rgba(255,255,255,.6)' : 'rgba(15,23,42,.6)'
-  const grid = theme.current.value.dark ? 'rgba(255,255,255,.07)' : 'rgba(15,23,42,.06)'
+  const tick = palette.value.dark ? 'rgba(255,255,255,.6)' : 'rgba(15,23,42,.6)'
+  const grid = palette.value.dark ? 'rgba(255,255,255,.07)' : 'rgba(15,23,42,.06)'
   return {
     responsive: true,
     maintainAspectRatio: false,

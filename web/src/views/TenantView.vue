@@ -97,10 +97,11 @@
           </v-card-item>
 
           <v-tabs v-model="tab" color="primary" density="compact" class="border-b">
-            <v-tab value="payments">Payments</v-tab>
-            <v-tab value="statement">Statement</v-tab>
-            <v-tab value="terms">Rent, adjustments &amp; deposit</v-tab>
-            <v-tab value="docs">Documents</v-tab>
+            <v-tab v-for="x in tabs" :key="x.value" :value="x.value">
+              {{ x.title }}
+              <v-avatar size="22" class="ml-2 text-label-small font-weight-bold" :title="x.hint"
+                        :color="x.count ? (tab === x.value ? 'primary' : 'secondary') : undefined" :variant="x.count ? 'flat' : 'tonal'">{{ x.count ?? '–' }}</v-avatar>
+            </v-tab>
           </v-tabs>
           <v-window v-model="tab">
             <v-window-item value="payments">
@@ -153,10 +154,10 @@
                 <div v-else class="text-body-small text-medium-emphasis">No deposit money recorded.</div>
               </v-card-text>
             </v-window-item>
-            <v-window-item value="docs">
+            <v-window-item value="docs" eager>
               <v-card-text>
                 <p class="text-body-small text-medium-emphasis mb-3">Signed agreement, handover photos, anything for this tenancy.</p>
-                <AttachmentsList entity="lease" :entity-id="lease.id" label="Attach document" />
+                <AttachmentsList entity="lease" :entity-id="lease.id" label="Attach document" @count="docCount = $event" />
               </v-card-text>
             </v-window-item>
           </v-window>
@@ -195,6 +196,21 @@ const dialog = ref(null)
 const selected = ref(null)
 const statement = ref(null)
 const tab = ref('payments')
+const docCount = ref(null)
+// Count badge on each account tab; the terms tab counts rate changes, adjustments and deposit entries.
+const tabs = computed(() => {
+  const st = statement.value
+  const rates = lease.value?.schedule.length ?? 0
+  const adj = st?.adjustments.length ?? 0
+  const dep = st?.deposit_transactions.length ?? 0
+  return [
+    { value: 'payments', title: 'Payments', count: leasePayments.value.length, hint: 'Payments recorded' },
+    { value: 'statement', title: 'Statement', count: st?.rows.length, hint: 'Lines on the statement' },
+    { value: 'terms', title: 'Rent, adjustments & deposit', count: st ? rates + adj + dep : undefined,
+      hint: `${rates} rent rate${rates === 1 ? '' : 's'} · ${adj} adjustment${adj === 1 ? '' : 's'} · ${dep} deposit entr${dep === 1 ? 'y' : 'ies'}` },
+    { value: 'docs', title: 'Documents', count: docCount.value ?? undefined, hint: 'Files attached' },
+  ]
+})
 
 const t = computed(() => d.value.tenant)
 const current = computed(() => d.value?.leases.find((l) => !l.end_date) || null)

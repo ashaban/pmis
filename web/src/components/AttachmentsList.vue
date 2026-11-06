@@ -26,13 +26,14 @@ const props = defineProps({
   label: { type: String, default: 'Attach file' },
   hideEmpty: Boolean,
 })
-const emit = defineEmits(['changed'])
+const emit = defineEmits(['changed', 'count'])
 const files = ref([])
 const busy = ref(false)
 const input = ref()
 
 async function load() {
   files.value = await api.get('/attachments', { entity: props.entity, entity_id: props.entityId })
+  emit('count', files.value.length)
 }
 
 async function upload(e) {

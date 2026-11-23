@@ -20,6 +20,7 @@ const routes = [
   { path: '/projects/:id', name: 'project', component: () => import('./views/ProjectView.vue'), meta: { title: 'Project' } },
   { path: '/expenses', name: 'expenses', component: () => import('./views/ExpensesView.vue'), meta: { title: 'Expenditure report' } },
   { path: '/technicians', name: 'technicians', component: () => import('./views/TechniciansView.vue'), meta: { title: 'Mafundi' } },
+  { path: '/notes', name: 'notes', component: () => import('./views/NotesView.vue'), meta: { title: 'Notes' } },
   { path: '/settings', name: 'settings', component: () => import('./views/SettingsView.vue'), meta: { title: 'Settings' } },
   { path: '/:pathMatch(.*)*', redirect: '/' },
 ]

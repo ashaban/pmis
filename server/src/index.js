@@ -11,6 +11,7 @@ import authRoutes from './routes/auth.js'
 import dashboardRoutes from './routes/dashboard.js'
 import expenseRoutes from './routes/expenses.js'
 import leaseRoutes from './routes/leases.js'
+import noteRoutes from './routes/notes.js'
 import paymentRoutes from './routes/payments.js'
 import projectRoutes from './routes/projects.js'
 import propertyRoutes from './routes/properties.js'
@@ -27,6 +28,8 @@ app.use(express.json({ limit: '1mb' }))
 app.use(cookieParser())
 
 app.use('/api/auth', authRoutes)
+// Notes are private to each user, so viewers may keep their own: mounted before the read-only gate.
+app.use('/api/notes', requireAuth, noteRoutes)
 app.use('/api', requireAuth, requireWrite)
 app.use('/api/dashboard', dashboardRoutes)
 app.use('/api/projects', projectRoutes)

@@ -93,10 +93,7 @@
                           ({{ u.vacancy.spells.at(-1).days }} days, ≈ {{ money(u.vacancy.spells.at(-1).lost_rent) }} rent missed)
                         </div>
                       </div>
-                      <div v-if="u.lease" class="d-flex justify-space-between text-body-small mt-3">
-                        <span class="text-medium-emphasis">Paid until</span>
-                        <span class="font-weight-semibold">{{ date(u.lease.paid_until) }}</span>
-                      </div>
+                      <NextPayment v-if="u.lease" :lease="u.lease" compact class="mt-3" />
                       <div v-if="u.lease?.arrears" class="d-flex justify-space-between text-body-small mt-1 text-error">
                         <span>Arrears</span><span class="font-weight-semibold money">{{ money(u.lease.arrears) }}</span>
                       </div>
@@ -230,6 +227,7 @@
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { api } from '../api.js'
+import NextPayment from '../components/NextPayment.vue'
 import EndLeaseDialog from '../components/EndLeaseDialog.vue'
 import FormDialog from '../components/FormDialog.vue'
 import LeaseDialog from '../components/LeaseDialog.vue'

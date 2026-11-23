@@ -158,3 +158,12 @@ export function monthsText(m) {
   const r = m % 12
   return [y && `${y}y`, r && `${r}m`].filter(Boolean).join(' ')
 }
+
+// When the next rent payment falls due, as shown on tenant and house pages.
+export function nextDue(lease) {
+  if (!lease?.next_due) return null
+  const days = lease.days_left
+  const when = days < 0 ? `${-days} day${days === -1 ? '' : 's'} overdue` : relativeDays(days)
+  const color = days < 0 ? 'error' : days <= 7 ? 'warning' : 'success'
+  return { date: lease.next_due, amount: lease.next_amount, days, when, color }
+}

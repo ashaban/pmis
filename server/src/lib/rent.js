@@ -76,6 +76,9 @@ export function ledger(lease, now = today()) {
     charged,
     months_charged: monthsCharged,
     current_rent: currentRent,
+    // Next payment: due on the date the money runs out, for that month's rent less any part already paid.
+    next_due: lease.end_date ? null : paidUntil,
+    next_amount: lease.end_date ? 0 : Math.max(0, rentAt(lease.schedule, paidUntil) - partial),
   }
 }
 

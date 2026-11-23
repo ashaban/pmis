@@ -18,6 +18,9 @@
       <v-btn v-edit v-else color="primary" variant="flat" prepend-icon="mdi-key-chain-variant" @click="dialog = { type: 'lease' }">New tenancy</v-btn>
     </div>
 
+    <NextPayment v-if="lease && !lease.end_date" :lease="lease">
+      <v-btn v-edit color="primary" variant="flat" size="small" prepend-icon="mdi-cash-plus" @click="dialog = { type: 'payment', leaseId: lease.id }">Record rent</v-btn>
+    </NextPayment>
     <v-row v-if="lease" class="mb-2">
       <v-col cols="6" md="3">
         <StatCard v-if="lease.arrears" label="Owes" :value="money(lease.arrears)" icon="mdi-alert-circle-outline" color="error"
@@ -179,6 +182,7 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { api, confirm } from '../api.js'
 import AttachmentsList from '../components/AttachmentsList.vue'
+import NextPayment from '../components/NextPayment.vue'
 import EndLeaseDialog from '../components/EndLeaseDialog.vue'
 import LeaseActionDialog from '../components/LeaseActionDialog.vue'
 import LeaseDialog from '../components/LeaseDialog.vue'

@@ -72,3 +72,13 @@ test('statement runs the balance in date order', () => {
   const s = statement(lease(), [{ id: 1, paid_on: '2026-01-01', amount: 150 }], [{ id: 1, adjusted_on: '2026-02-05', amount: -50, reason: 'discount' }], [], '2026-02-10')
   assert.deepEqual(s.rows.map((r) => [r.kind, r.balance]), [['rent', 100], ['payment', -50], ['rent', 50], ['adjustment', 0]])
 })
+
+test('next payment: due when the money runs out, for the rest of that month', () => {
+  const settled = ledger(lease({ total_paid: 300 }), '2026-03-10')
+  assert.equal(settled.next_due, '2026-04-01')
+  assert.equal(settled.next_amount, 100)
+  const short = ledger(lease({ total_paid: 250 }), '2026-03-10')
+  assert.equal(short.next_due, '2026-03-01')
+  assert.equal(short.next_amount, 50)
+  assert.equal(ledger(lease({ total_paid: 300, end_date: '2026-03-31' }), '2026-05-01').next_due, null)
+})

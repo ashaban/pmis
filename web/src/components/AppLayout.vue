@@ -109,6 +109,7 @@ const nav = [
     ],
   },
   { title: 'Reports', items: [{ title: 'Annual report', icon: 'mdi-file-chart-check-outline', to: '/reports/annual' }] },
+  { title: 'Personal', items: [{ title: 'Notes', icon: 'mdi-note-text-outline', to: '/notes' }] },
 ]
 
 const THEMES = ['system', 'light', 'dark']

@@ -6,7 +6,7 @@ import { bad, notFound, toId } from '../http.js'
 // and any role (viewers included) can keep their own.
 const r = Router()
 const COLORS = ['yellow', 'green', 'blue', 'purple', 'pink', 'orange', 'grey']
-const CONTENT = ['title', 'body', 'tags', 'color']
+const CONTENT = ['title', 'body', 'tags', 'color', 'note_date']
 
 function clean(body, partial) {
   const out = {}
@@ -18,6 +18,10 @@ function clean(body, partial) {
   if (body.tags !== undefined) {
     if (!Array.isArray(body.tags)) throw bad('tags must be a list')
     out.tags = [...new Set(body.tags.map((t) => String(t).trim().toLowerCase()).filter(Boolean))].slice(0, 20)
+  }
+  if (body.note_date !== undefined) {
+    if (body.note_date && !/^\d{4}-\d{2}-\d{2}$/.test(body.note_date)) throw bad('Date must be YYYY-MM-DD')
+    out.note_date = body.note_date || null
   }
   for (const k of ['pinned', 'archived']) if (body[k] !== undefined) out[k] = Boolean(body[k])
   if (!partial && !out.title && !out.body) throw bad('Write a title or some text')
@@ -36,7 +40,13 @@ r.get('/', async (req, res) => {
     params.push(req.query.tag)
     where.push(`$${params.length} = any(tags)`)
   }
-  const { rows } = await query(`select * from notes where ${where.join(' and ')} order by pinned desc, updated_at desc`, params)
+  // view=dated: only notes with a date, soonest first (what is coming up, then what has passed).
+  let order = 'pinned desc, updated_at desc'
+  if (req.query.view === 'dated') {
+    where.push('note_date is not null')
+    order = 'note_date < current_date, case when note_date >= current_date then note_date end, note_date desc'
+  }
+  const { rows } = await query(`select * from notes where ${where.join(' and ')} order by ${order}`, params)
   res.json(rows)
 })
 

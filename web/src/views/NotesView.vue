@@ -5,9 +5,10 @@
         <div class="text-headline-small font-weight-bold">Notes</div>
         <div class="text-body-medium text-medium-emphasis">Your own notes. Only you can see them.</div>
       </div>
-      <v-btn-toggle v-model="archived" mandatory density="comfortable" variant="outlined" divided color="primary">
-        <v-btn :value="false" prepend-icon="mdi-note-text-outline">Notes</v-btn>
-        <v-btn :value="true" prepend-icon="mdi-archive-outline">Archive</v-btn>
+      <v-btn-toggle v-model="view" mandatory density="comfortable" variant="outlined" divided color="primary">
+        <v-btn value="notes" prepend-icon="mdi-note-text-outline">Notes</v-btn>
+        <v-btn value="dated" prepend-icon="mdi-calendar-text-outline">By date</v-btn>
+        <v-btn value="archive" prepend-icon="mdi-archive-outline">Archive</v-btn>
       </v-btn-toggle>
     </div>
 
@@ -23,7 +24,7 @@
       </v-chip>
     </div>
 
-    <v-card v-if="!archived" class="mb-6 composer" variant="outlined" @click="openNew">
+    <v-card v-if="view !== 'archive'" class="mb-6 composer" variant="outlined" @click="openNew">
       <v-card-text class="d-flex align-center text-medium-emphasis">
         <v-icon icon="mdi-pencil-plus-outline" class="mr-3" /> Take a note…
       </v-card-text>
@@ -37,7 +38,13 @@
             <v-card-item v-if="n.title" class="pb-0">
               <v-card-title class="text-title-medium font-weight-semibold text-wrap text-high-emphasis">{{ n.title }}</v-card-title>
             </v-card-item>
-            <v-card-text class="text-body-medium note-body text-high-emphasis">{{ n.body }}</v-card-text>
+            <div v-if="n.note_date" class="px-4 pt-3">
+              <v-chip size="small" :color="when(n.note_date).color" variant="tonal" prepend-icon="mdi-calendar-outline">
+                {{ date(n.note_date) }} · {{ when(n.note_date).text }}
+              </v-chip>
+            </div>
+            <v-card-text v-if="n.body" class="text-body-medium note-body text-high-emphasis">{{ n.body }}</v-card-text>
+            <div v-else class="pb-2" />
             <div v-if="n.tags.length" class="d-flex flex-wrap ga-1 px-4 pb-2">
               <v-chip v-for="t in n.tags" :key="t" size="x-small" label variant="tonal">{{ t }}</v-chip>
             </div>
@@ -56,16 +63,23 @@
     </template>
 
     <v-empty-state v-if="loaded && !notes.length" :icon="archived ? 'mdi-archive-outline' : 'mdi-note-text-outline'"
-                   :title="q || tag ? 'No notes match' : archived ? 'Nothing archived' : 'No notes yet'"
-                   :text="q || tag || archived ? '' : 'Jot down anything: things to buy, fundi phone numbers, ideas for the next house.'" />
+                   :title="q || tag ? 'No notes match' : archived ? 'Nothing archived' : view === 'dated' ? 'No dated notes' : 'No notes yet'"
+                   :text="q || tag || archived ? '' : view === 'dated' ? 'Give a note a date and it shows here, soonest first.' : 'Jot down anything: things to buy, fundi phone numbers, ideas for the next house.'" />
 
     <v-dialog v-model="dialog" max-width="640" scrollable>
       <v-card v-if="form" :color="tint(form.color)" :variant="form.color ? 'tonal' : 'elevated'">
         <v-card-text class="pb-0" @keydown.ctrl.enter="save" @keydown.meta.enter="save">
           <v-text-field v-model="form.title" placeholder="Title" variant="plain" hide-details class="title-field" autofocus />
           <v-textarea v-model="form.body" placeholder="Note" variant="plain" auto-grow rows="5" hide-details />
-          <v-combobox v-model="form.tags" :items="tags.map((t) => t.tag)" label="Tags" multiple chips closable-chips
-                      density="compact" hide-details class="mt-3" prepend-inner-icon="mdi-tag-outline" />
+          <v-row dense class="mt-3">
+            <v-col cols="12" sm="8">
+              <v-combobox v-model="form.tags" :items="tags.map((t) => t.tag)" label="Tags" multiple chips closable-chips
+                          density="compact" hide-details prepend-inner-icon="mdi-tag-outline" />
+            </v-col>
+            <v-col cols="12" sm="4">
+              <DateField v-model="form.note_date" label="Date (optional)" density="compact" clearable hide-details />
+            </v-col>
+          </v-row>
         </v-card-text>
         <v-card-actions class="flex-wrap">
           <div class="d-flex ga-1 ml-2">
@@ -87,7 +101,7 @@
 <script setup>
 import { computed, onMounted, ref, watch } from 'vue'
 import { api, confirm, toast } from '../api.js'
-import { date } from '../format.js'
+import { date, relativeDays, todayIso } from '../format.js'
 
 const COLORS = [
   { value: null, label: 'No colour', swatch: 'transparent', tint: undefined },
@@ -105,20 +119,34 @@ const notes = ref([])
 const tags = ref([])
 const q = ref('')
 const tag = ref(null)
-const archived = ref(false)
+const view = ref('notes')
+const archived = computed(() => view.value === 'archive')
 const loaded = ref(false)
 const dialog = ref(false)
 const form = ref(null)
 const saving = ref(false)
 
 const sections = computed(() => {
-  if (archived.value) return [{ title: '', notes: notes.value }]
+  if (view.value === 'archive') return [{ title: '', notes: notes.value }]
+  if (view.value === 'dated') {
+    const now = todayIso()
+    return [
+      { title: 'Coming up', notes: notes.value.filter((n) => n.note_date >= now) },
+      { title: 'Past', notes: notes.value.filter((n) => n.note_date < now) },
+    ]
+  }
   const pinned = notes.value.filter((n) => n.pinned)
   return [
     { title: pinned.length ? 'Pinned' : '', notes: pinned },
     { title: pinned.length ? 'Others' : '', notes: notes.value.filter((n) => !n.pinned) },
   ]
 })
+
+// "in 5 days" / "today" / "3 days ago"; due within 3 days shows orange, past dates grey.
+function when(d) {
+  const days = Math.round((Date.parse(d) - Date.parse(todayIso())) / 86400000)
+  return { text: relativeDays(days), color: days < 0 ? 'grey' : days <= 3 ? 'warning' : 'primary' }
+}
 
 // Timestamps come back in UTC; show them in local time as DD/MM/YYYY HH:MM.
 function stamp(ts) {
@@ -129,7 +157,7 @@ function stamp(ts) {
 
 async function load() {
   const [list, t] = await Promise.all([
-    api.get('/notes', { q: q.value || '', tag: tag.value || '', archived: archived.value ? 1 : 0 }),
+    api.get('/notes', { q: q.value || '', tag: tag.value || '', archived: archived.value ? 1 : 0, view: view.value }),
     api.get('/notes/tags'),
   ])
   notes.value = list
@@ -140,11 +168,11 @@ async function load() {
 
 let timer
 watch(q, () => { clearTimeout(timer); timer = setTimeout(load, 250) })
-watch([tag, archived], load)
+watch([tag, view], load)
 onMounted(load)
 
 function openNew() {
-  form.value = { title: '', body: '', tags: tag.value ? [tag.value] : [], color: null, pinned: false }
+  form.value = { title: '', body: '', tags: tag.value ? [tag.value] : [], color: null, pinned: false, note_date: null }
   dialog.value = true
 }
 function openEdit(n) {
@@ -160,7 +188,7 @@ async function save() {
   }
   saving.value = true
   try {
-    const body = { title: f.title || '', body: f.body || '', tags: f.tags, color: f.color, pinned: f.pinned }
+    const body = { title: f.title || '', body: f.body || '', tags: f.tags, color: f.color, pinned: f.pinned, note_date: f.note_date || null }
     if (f.id) await api.put(`/notes/${f.id}`, body)
     else await api.post('/notes', body)
     dialog.value = false

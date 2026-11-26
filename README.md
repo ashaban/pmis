@@ -137,3 +137,4 @@ Roles: **admin** (everything, incl. users), **editor** (record and edit), **view
 - **Vacancy**: gaps between one tenant leaving and the next moving in; rent lost is estimated at the next tenant's rate.
 - A project's agreed *fundi fee* is informational. As in the old PMIS, cost is what has been
   recorded as expenses (record labour as an expense line).
+# pmis

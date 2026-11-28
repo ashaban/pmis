@@ -5,7 +5,12 @@ import { one, query } from './db.js'
 import { HttpError } from './http.js'
 
 const COOKIE = 'pmis_session'
-const MAX_AGE_DAYS = 30
+
+// Sessions end after SESSION_IDLE_MINUTES without a request (sliding), and in any case
+// SESSION_MAX_HOURS after signing in.
+export const idleMinutes = () => Number(process.env.SESSION_IDLE_MINUTES) || 30
+const maxHours = () => Number(process.env.SESSION_MAX_HOURS) || 12
+const REFRESH_AFTER_S = 60
 
 function secret() {
   const s = process.env.JWT_SECRET
@@ -30,19 +35,21 @@ export async function verifyLogin(username, password) {
   return (await bcrypt.compare(password, user.password_hash)) ? user : null
 }
 
-export function setSession(res, user) {
-  const token = jwt.sign({ sub: user.id }, secret(), { expiresIn: `${MAX_AGE_DAYS}d` })
+// `at` is when the user signed in; it is carried over on every refresh so the hard limit holds.
+export function setSession(res, user, at = Math.floor(Date.now() / 1000)) {
+  const idle = idleMinutes() * 60
+  const token = jwt.sign({ sub: user.id, at }, secret(), { expiresIn: idle })
   res.cookie(COOKIE, token, {
     httpOnly: true,
     sameSite: 'lax',
     secure: process.env.COOKIE_SECURE === 'true',
-    maxAge: MAX_AGE_DAYS * 86400 * 1000,
+    maxAge: idle * 1000,
   })
 }
 
 export const clearSession = (res) => res.clearCookie(COOKIE)
 
-export async function requireAuth(req, _res, next) {
+export async function requireAuth(req, res, next) {
   const token = req.cookies?.[COOKIE]
   if (!token) throw new HttpError(401, 'Please sign in')
   let payload
@@ -51,8 +58,16 @@ export async function requireAuth(req, _res, next) {
   } catch {
     throw new HttpError(401, 'Your session has expired')
   }
+  const now = Math.floor(Date.now() / 1000)
+  // Tokens from before the idle timeout have no `at`; make those users sign in again.
+  if (!payload.at || now - payload.at > maxHours() * 3600) {
+    clearSession(res)
+    throw new HttpError(401, 'Your session has expired')
+  }
   const user = await one('select id, full_name, username, role from users where id = $1 and is_active', [payload.sub])
   if (!user) throw new HttpError(401, 'Please sign in')
+  // Slide the idle window forward (at most once a minute, to avoid a new cookie per request).
+  if (now - payload.iat >= REFRESH_AFTER_S) setSession(res, user, payload.at)
   req.user = user
   next()
 }

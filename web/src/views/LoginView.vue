@@ -13,6 +13,7 @@
             <v-text-field v-model="password" label="Password" prepend-inner-icon="mdi-lock-outline" autocomplete="current-password"
                           :type="show ? 'text' : 'password'" :append-inner-icon="show ? 'mdi-eye-off' : 'mdi-eye'"
                           @click:append-inner="show = !show" />
+            <v-alert v-if="session.notice && !error" type="info" variant="tonal" density="compact" class="mb-4" :text="session.notice" />
             <v-alert v-if="error" type="error" variant="tonal" density="compact" class="mb-4" :text="error" />
             <v-btn type="submit" color="primary" size="large" block :loading="busy">Sign in</v-btn>
           </v-form>
@@ -40,6 +41,7 @@ async function submit() {
   busy.value = true
   try {
     session.user = await api.post('/auth/login', { username: username.value, password: password.value })
+    session.notice = ''
     router.replace(route.query.next || '/')
   } catch (e) {
     error.value = e.message

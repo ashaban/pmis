@@ -1,5 +1,5 @@
 import { Router } from 'express'
-import { clearSession, hashPassword, loginThrottle, requireAuth, setSession, verifyLogin } from '../auth.js'
+import { clearSession, hashPassword, idleMinutes, loginThrottle, requireAuth, setSession, verifyLogin } from '../auth.js'
 import { query } from '../db.js'
 import { bad, HttpError } from '../http.js'
 
@@ -17,7 +17,7 @@ r.post('/login', async (req, res) => {
   }
   throttle.clear()
   setSession(res, user)
-  res.json({ id: user.id, full_name: user.full_name, username: user.username, role: user.role })
+  res.json({ id: user.id, full_name: user.full_name, username: user.username, role: user.role, idle_minutes: idleMinutes() })
 })
 
 r.post('/logout', (req, res) => {
@@ -25,7 +25,7 @@ r.post('/logout', (req, res) => {
   res.json({ ok: true })
 })
 
-r.get('/me', requireAuth, (req, res) => res.json(req.user))
+r.get('/me', requireAuth, (req, res) => res.json({ ...req.user, idle_minutes: idleMinutes() }))
 
 r.post('/password', requireAuth, async (req, res) => {
   const { current_password, new_password } = req.body || {}

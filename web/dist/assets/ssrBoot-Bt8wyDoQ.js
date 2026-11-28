@@ -1,0 +1,1 @@
+import{Br as e,di as t,li as n,oi as r}from"./VCard-BZ67ggva.js";function i(){let i=n(!1);return e(()=>{window.requestAnimationFrame(()=>{i.value=!0})}),{ssrBootStyles:t(()=>i.value?void 0:{transition:`none !important`}),isBooted:r(i)}}export{i as t};

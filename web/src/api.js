@@ -10,6 +10,7 @@ async function request(method, url, body) {
   })
   const data = res.headers.get('content-type')?.includes('json') ? await res.json() : null
   if (res.status === 401 && !url.startsWith('/auth/')) {
+    if (session.user && data?.error?.includes('expired')) session.notice = 'Your session expired. Please sign in again.'
     session.user = null
     window.dispatchEvent(new Event('pmis:signed-out'))
   }
@@ -28,7 +29,7 @@ export const api = {
   del: (url) => request('DELETE', url),
 }
 
-export const session = reactive({ user: null, checked: false })
+export const session = reactive({ user: null, checked: false, notice: '' })
 
 export const canEdit = () => !!session.user && session.user.role !== 'viewer'
 export const isAdmin = () => session.user?.role === 'admin'

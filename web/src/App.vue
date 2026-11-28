@@ -18,12 +18,38 @@
         </template>
       </v-card>
     </v-dialog>
+
+    <v-dialog :model-value="idle.warning" max-width="420" persistent>
+      <v-card prepend-icon="mdi-timer-sand" title="Still there?">
+        <v-card-text>You will be signed out in {{ idle.secondsLeft }} seconds because there has been no activity.</v-card-text>
+        <template #actions>
+          <v-spacer />
+          <v-btn variant="text" @click="signOut('')">Sign out</v-btn>
+          <v-btn color="primary" variant="flat" @click="stayActive">Stay signed in</v-btn>
+        </template>
+      </v-card>
+    </v-dialog>
   </v-app>
 </template>
 
 <script setup>
-import { session, ui } from './api.js'
+import { watch } from 'vue'
+import { useRouter } from 'vue-router'
+import { api, session, ui } from './api.js'
 import AppLayout from './components/AppLayout.vue'
+import { idle, startIdleWatch, stayActive, stopIdleWatch } from './idle.js'
+
+const router = useRouter()
+
+async function signOut(notice) {
+  stopIdleWatch()
+  await api.post('/auth/logout').catch(() => {})
+  session.notice = notice
+  session.user = null
+  router.push({ name: 'login', query: { next: router.currentRoute.value.fullPath } })
+}
+
+watch(() => session.user?.id, (id) => (id ? startIdleWatch(signOut) : stopIdleWatch()), { immediate: true })
 
 function settle(value) {
   ui.confirm.resolve?.(value)

@@ -1,0 +1,1 @@
+import{vt as e}from"./VCard-BZ67ggva.js";var t=e(`v-spacer`,`div`,`VSpacer`);export{t};
